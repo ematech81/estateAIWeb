@@ -28,7 +28,7 @@ export function PropertyCard({ listing }: { listing: PublicProperty }) {
           {listing.featured && (
             <div className="flex items-center gap-1 rounded-full border border-tertiary-container bg-surface-container-lowest/90 px-3 py-1 backdrop-blur-sm">
               <span className="material-symbols-outlined text-[16px] text-tertiary-container">star</span>
-              <span className="label-sm text-trust-blue-900">Promoted</span>
+              <span className="label-sm text-trust-blue-900">Featured Lister</span>
             </div>
           )}
         </div>

@@ -8,6 +8,7 @@ import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 import { Pagination } from '@/components/ui/Pagination';
 import { PropertyCard } from '@/components/property/PropertyCard';
+import { FeaturedCarousel } from '@/components/property/FeaturedCarousel';
 import { StateFilter } from '@/components/property/StateFilter';
 import { api, ApiClientError, type SavedSearchFilters } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
@@ -243,6 +244,11 @@ export default function HomePage() {
             </div>
           </form>
         </section>
+
+        {/* Hidden once someone is searching, so their results come first. */}
+        {!query && !stateFilter && !cityFilter && !propertyTypeFilter && !minPrice && !maxPrice && !international && (
+          <FeaturedCarousel />
+        )}
 
         {/* Filters */}
         <section className="flex w-full flex-col items-center justify-between gap-4 border-b border-border-gray-200 pb-stack-md md:flex-row">

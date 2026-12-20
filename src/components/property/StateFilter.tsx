@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { NIGERIAN_STATES, POPULAR_STATES, stateLabel } from '@/lib/states';
+import { NIGERIAN_STATES, POPULAR_STATES, STATE_CAPITALS, stateLabel } from '@/lib/states';
 
 export function StateFilter({ value, onChange }: { value: string; onChange: (state: string) => void }) {
   const [open, setOpen] = useState(false);
@@ -21,6 +21,7 @@ export function StateFilter({ value, onChange }: { value: string; onChange: (sta
       className={`label-md rounded px-3 py-2 text-left hover:bg-surface-container-high ${state === value ? 'bg-surface-container-high font-bold' : ''}`}
     >
       {stateLabel(state)}
+      {STATE_CAPITALS[state] && <span className="label-sm block font-normal text-on-surface-variant">{STATE_CAPITALS[state]}</span>}
     </button>
   );
 

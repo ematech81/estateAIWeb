@@ -81,7 +81,7 @@ export default async function PropertyDetailPage({ params }: { params: Params })
                 {listing.featured && (
                   <span className="badge-verified !border-tertiary-container !text-tertiary-container">
                     <span className="material-symbols-outlined text-[16px]">star</span>
-                    Promoted
+                    Featured Lister
                   </span>
                 )}
                 <span className="badge-pending capitalize">{listing.listingType}</span>

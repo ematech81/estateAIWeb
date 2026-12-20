@@ -190,10 +190,12 @@ export const api = {
       minPrice?: number;
       maxPrice?: number;
       agentId?: string;
+      featured?: boolean;
     } = {},
   ) => {
     const query = new URLSearchParams();
     if (params.q) query.set('q', params.q);
+    if (params.featured) query.set('featured', 'true');
     if (params.state) query.set('state', params.state);
     if (params.city) query.set('city', params.city);
     if (params.limit) query.set('limit', String(params.limit));
