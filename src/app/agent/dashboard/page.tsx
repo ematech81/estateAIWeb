@@ -1,6 +1,7 @@
 'use client';
 
 import { formatMoney } from '@/lib/money';
+import { headlinePrice } from '@/lib/listingForm';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -218,7 +219,7 @@ function ListingCard({
       </div>
       <div className="p-4">
         <p className="headline-md mb-1 font-bold text-primary">
-          {formatMoney(listing.price.amount, listing.price.currency)}
+          {formatMoney(headlinePrice(listing).amount, listing.price.currency)}
         </p>
         <p className="body-md mb-3 text-on-surface-variant">{listing.title}</p>
         {listing.status === 'rejected' && (

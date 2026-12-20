@@ -103,10 +103,8 @@ export default function RegisterPage() {
           href="/"
           className="absolute left-margin-mobile top-8 z-10 flex items-center gap-2 text-on-primary md:left-gutter"
         >
-          <span className="material-symbols-outlined text-growth-emerald-500" style={{ fontVariationSettings: "'FILL' 1" }}>
-            real_estate_agent
-          </span>
-          <span className="headline-md">EstateAI</span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+          <img src="/brand/logo-white.png" alt="EstateAI" className="h-9 w-auto" />
         </Link>
 
         <div className="relative z-10 mx-auto grid w-full max-w-container-max grid-cols-1 items-center gap-stack-lg lg:grid-cols-2">

@@ -28,6 +28,14 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [expired, setExpired] = useState(false);
+
+  useEffect(() => {
+    if (window.sessionStorage.getItem('estateai_expired')) {
+      window.sessionStorage.removeItem('estateai_expired');
+      setExpired(true);
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -62,14 +70,9 @@ export default function LoginPage() {
         <div className="absolute -bottom-32 -left-24 z-0 h-96 w-96 rounded-full bg-premium-gold/5 blur-3xl" />
 
         <div className="z-10 max-w-md px-12 text-center text-on-primary">
-          <Link href="/" className="mb-stack-lg flex items-center justify-center gap-2">
-            <span
-              className="material-symbols-outlined text-4xl text-growth-emerald-500"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              real_estate_agent
-            </span>
-            <h1 className="headline-xl font-bold tracking-tight">EstateAI</h1>
+          <Link href="/" className="mb-stack-lg flex items-center justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+            <img src="/brand/logo-white.png" alt="EstateAI" className="h-12 w-auto" />
           </Link>
           <h2 className="headline-lg mb-stack-md">Welcome back to the future of real estate.</h2>
           <p className="body-lg text-inverse-primary">
@@ -83,14 +86,9 @@ export default function LoginPage() {
       <div className="flex w-full flex-grow items-center justify-center bg-surface px-gutter py-stack-lg md:w-1/2">
         <div className="w-full max-w-md rounded-xl border border-border-gray-200 bg-surface-container-lowest p-stack-lg shadow-sm">
           <div className="mb-stack-lg flex flex-col items-center gap-2 md:hidden">
-            <Link href="/" className="flex items-center gap-2">
-              <span
-                className="material-symbols-outlined text-3xl text-growth-emerald-500"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                real_estate_agent
-              </span>
-              <h1 className="headline-lg-mobile text-trust-blue-900">EstateAI</h1>
+            <Link href="/">
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+              <img src="/brand/logo.png" alt="EstateAI" className="h-10 w-auto" />
             </Link>
             <p className="body-md text-center text-on-surface-variant">
               Welcome back to the future of real estate.
@@ -101,6 +99,12 @@ export default function LoginPage() {
             <h2 className="headline-md mb-2 text-trust-blue-900">Sign In</h2>
             <p className="body-md text-on-surface-variant">Enter your credentials to access your dashboard.</p>
           </div>
+
+          {expired && (
+            <p role="status" className="body-md mb-stack-md rounded-lg bg-surface-container-high p-3 text-on-surface">
+              Your session ended. Please sign in again.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-stack-md">
             <div>
@@ -186,6 +190,14 @@ export default function LoginPage() {
               Sign In
             </LoadingButton>
           </form>
+
+          <Link
+            href="/"
+            className="label-md mt-stack-md flex items-center justify-center gap-2 rounded border border-secondary bg-secondary/10 py-2.5 font-bold text-secondary hover:bg-secondary/20"
+          >
+            <span className="material-symbols-outlined text-[20px]">home</span>
+            Go back home
+          </Link>
 
           <p className="body-md mt-stack-lg text-center text-on-surface-variant">
             Don&apos;t have an account?{' '}

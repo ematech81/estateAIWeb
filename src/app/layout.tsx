@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { AuthProvider } from '@/context/AuthContext';
 import './globals.css';
+import MetaPixel from '@/components/meta/MetaPixel';
 
 // Self-hosted at build time by Next.js (no runtime request to Google Fonts).
 // Exposed as a CSS variable and wired into Tailwind's `font-sans` in
@@ -27,9 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
         rel="stylesheet"
       />
-      <body className="bg-background font-sans text-on-surface antialiased">
-        <AuthProvider>{children}</AuthProvider>
-      </body>
+     <body className="bg-background font-sans text-on-surface antialiased">
+  <MetaPixel />
+  <AuthProvider>{children}</AuthProvider>
+</body>
     </html>
   );
 }

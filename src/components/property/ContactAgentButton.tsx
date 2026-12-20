@@ -10,7 +10,7 @@ type Step = 'closed' | 'disclaimer' | 'details';
 // Two-step contact flow: a "Contact the Agent" button opens a disclaimer
 // (EstateAI only connects people, it isn't a party to the deal); only after
 // "Continue" do we fetch and reveal the agent's details.
-export function ContactAgentButton({ propertyId }: { propertyId: string }) {
+export function ContactAgentButton({ propertyId, price, priceNote }: { propertyId: string; price: string; priceNote: string }) {
   const [step, setStep] = useState<Step>('closed');
   const [contact, setContact] = useState<Contact | null>(null);
   const [loading, setLoading] = useState(false);
@@ -34,6 +34,11 @@ export function ContactAgentButton({ propertyId }: { propertyId: string }) {
       document.body.style.overflow = previousOverflow;
     };
   }, [step, close]);
+
+  function start() {
+    setStep('disclaimer');
+    api.trackEvent(propertyId, 'contact_click');
+  }
 
   async function handleContinue() {
     setError(null);
@@ -59,14 +64,18 @@ export function ContactAgentButton({ propertyId }: { propertyId: string }) {
       <div className="elevation-1 flex flex-col gap-stack-sm rounded-xl p-stack-lg">
         <h2 className="headline-md text-on-surface">Interested in this property?</h2>
         <p className="body-md text-on-surface-variant">Get in touch with the agent directly to ask questions or arrange a viewing.</p>
-        <button
-          type="button"
-          onClick={() => {
-            setStep('disclaimer');
-            api.trackEvent(propertyId, 'contact_click');
-          }}
-          className="btn-secondary mt-1"
-        >
+        <button type="button" onClick={start} className="btn-secondary mt-1">
+          Contact the Agent
+        </button>
+      </div>
+
+      {/* Phones and tablets: price and contact stay in reach while scrolling. */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-border-gray-200 bg-surface-container-lowest px-4 py-3 lg:hidden">
+        <div className="min-w-0">
+          <p className="truncate text-[18px] font-extrabold text-trust-blue-900">{price}</p>
+          <p className="label-sm text-on-surface-variant">{priceNote}</p>
+        </div>
+        <button type="button" onClick={start} className="btn-secondary shrink-0">
           Contact the Agent
         </button>
       </div>

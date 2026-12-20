@@ -26,6 +26,14 @@ export interface PropertyPrice {
   period: PricePeriod;
 }
 
+// Charges on top of the price. Only `other` applies when not renting.
+export interface PropertyFees {
+  agency?: number;
+  legal?: number;
+  caution?: number;
+  other?: number;
+}
+
 export interface PropertyLocation {
   country: string;
   state?: string;
@@ -49,6 +57,7 @@ export interface ListingDraft {
   listingType: ListingType | null;
   propertyType: PropertyType | null;
   price: { amount: number | null; currency: string | null; period: PricePeriod | null };
+  fees?: Partial<Record<keyof PropertyFees, number | null>> | null;
   location: {
     country: string | null;
     state: string | null;
@@ -71,6 +80,7 @@ export interface CreateListingInput {
   listingType: ListingType;
   propertyType: PropertyType;
   price: PropertyPrice;
+  fees?: PropertyFees;
   location: PropertyLocation;
   specifications: PropertySpecifications;
   media: string[];

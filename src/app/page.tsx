@@ -8,7 +8,10 @@ import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 import { Pagination } from '@/components/ui/Pagination';
 import { PropertyCard } from '@/components/property/PropertyCard';
-import { api, ApiClientError } from '@/lib/api';
+import { StateFilter } from '@/components/property/StateFilter';
+import { api, ApiClientError, type SavedSearchFilters } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
+import { useRouter } from 'next/navigation';
 import type { PropertyType, PublicProperty } from '@/types/property';
 
 // Phase 2 consumer search homepage — supersedes the earlier Phase 1
@@ -24,8 +27,6 @@ import type { PropertyType, PublicProperty } from '@/types/property';
 // - "Verified Listing" only renders when the listing's agent actually has
 //   verificationStatus "verified" — true for nobody yet, since there's no
 //   verification flow built. Never fabricated.
-// - Save Search and Get Alerts are still inert placeholders — no persisted
-//   saved-search model or notification delivery mechanism exists yet.
 // - Price Range/min/max filtering is not currency-aware — it filters the
 //   raw price.amount regardless of currency, which only makes sense given
 //   how differently-scaled NGN and USD listings are. A future improvement,
@@ -52,6 +53,7 @@ interface SearchOverrides {
   q?: string;
   international?: boolean;
   city?: string;
+  state?: string;
   propertyType?: PropertyType | '';
   minPrice?: string;
   maxPrice?: string;
@@ -63,6 +65,11 @@ export default function HomePage() {
   // (no param sent), not "local only".
   const [international, setInternational] = useState(false);
   const [cityFilter, setCityFilter] = useState('');
+  const [stateFilter, setStateFilter] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const { isAuthenticated, user } = useAuth();
+  const router = useRouter();
   const [propertyTypeFilter, setPropertyTypeFilter] = useState<PropertyType | ''>('');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
@@ -79,9 +86,50 @@ export default function HomePage() {
   const resultsRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    fetchListings();
+    // A saved search opens this page with its filters in the address.
+    const saved = new URLSearchParams(window.location.search);
+    const type = saved.get('propertyType') as PropertyType | null;
+    fetchListings({
+      q: saved.get('q') ?? undefined,
+      state: saved.get('state') ?? undefined,
+      city: saved.get('city') ?? undefined,
+      propertyType: type ?? undefined,
+      minPrice: saved.get('minPrice') ?? undefined,
+      maxPrice: saved.get('maxPrice') ?? undefined,
+    });
+    if (saved.get('q')) setQuery(saved.get('q') as string);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // "Save Search" keeps the current search; "Get Alerts" also emails matches.
+  async function saveCurrentSearch(alerts: boolean) {
+    if (!isAuthenticated) return router.push('/login');
+    const filters: SavedSearchFilters = {
+      q: query.trim() || undefined,
+      state: stateFilter || undefined,
+      city: cityFilter.trim() || undefined,
+      propertyType: propertyTypeFilter || undefined,
+      minPrice: minPrice ? Number(minPrice) : undefined,
+      maxPrice: maxPrice ? Number(maxPrice) : undefined,
+    };
+    if (Object.values(filters).every((v) => v === undefined)) return setNotice('Type a search or pick a filter first.');
+    setSaving(true);
+    setNotice(null);
+    try {
+      await api.saveSearch({ filters, alerts });
+      setNotice(
+        !alerts
+          ? 'Search saved. Find it under Saved searches in your dashboard.'
+          : user?.emailVerified === false
+            ? 'Saved. Verify your email to receive alerts.'
+            : 'Alerts on. We’ll email you new matches.',
+      );
+    } catch (err) {
+      setNotice(err instanceof ApiClientError ? err.message : 'Could not save this search.');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   // Accepts overrides rather than only reading state, so a click handler
   // (e.g. switching tabs) can search with the new value immediately instead
@@ -92,6 +140,7 @@ export default function HomePage() {
       q: overrides.q ?? query,
       international: overrides.international ?? international,
       city: overrides.city ?? cityFilter,
+      state: overrides.state ?? stateFilter,
       propertyType: overrides.propertyType ?? propertyTypeFilter,
       minPrice: overrides.minPrice ?? minPrice,
       maxPrice: overrides.maxPrice ?? maxPrice,
@@ -104,6 +153,7 @@ export default function HomePage() {
       const res = await api.searchListings({
         q: params.q.trim() || undefined,
         city: params.city.trim() || undefined,
+        state: params.state || undefined,
         // Omitted (not `false`) when off, so it means "show everything"
         // rather than narrowing to local-only.
         international: params.international ? true : undefined,
@@ -130,6 +180,7 @@ export default function HomePage() {
     // UI (filter badges, pagination) reflects reality.
     setInternational(params.international);
     setCityFilter(params.city);
+    setStateFilter(params.state);
     setPropertyTypeFilter(params.propertyType);
     setMinPrice(params.minPrice);
     setMaxPrice(params.maxPrice);
@@ -151,7 +202,7 @@ export default function HomePage() {
 
       <main className="container-app flex flex-grow flex-col gap-stack-lg py-stack-lg">
         {/* Hero search */}
-        <section className="mx-auto flex w-full max-w-3xl flex-col items-center py-12 text-center md:py-20">
+        <section className="mx-auto flex w-full max-w-3xl flex-col items-center py-4 text-center sm:py-12 md:py-20">
           <h1 className="mb-4 text-headline-lg-mobile font-semibold text-trust-blue-900 md:text-headline-xl md:font-bold">
             Find Your Perfect Property with AI
           </h1>
@@ -196,6 +247,8 @@ export default function HomePage() {
         {/* Filters */}
         <section className="flex w-full flex-col items-center justify-between gap-4 border-b border-border-gray-200 pb-stack-md md:flex-row">
           <div className="flex w-full flex-wrap gap-3 md:w-auto">
+            <StateFilter value={stateFilter} onChange={(state) => fetchListings({ state, page: 1 })} />
+
             <FilterDropdown label="Location" active={!!cityFilter} activeLabel={cityFilter}>
               {(close) => (
                 <ApplyFilterPanel
@@ -263,22 +316,30 @@ export default function HomePage() {
           <div className="flex w-full justify-end gap-3 md:w-auto">
             <button
               type="button"
-              title="Save Search — coming soon"
-              className="label-md flex cursor-default items-center gap-2 text-trust-blue-900/50"
+              disabled={saving}
+              onClick={() => saveCurrentSearch(false)}
+              className="label-md flex items-center gap-2 rounded border border-border-gray-200 px-3 py-2 text-trust-blue-900 hover:bg-surface-container-high disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[18px]">bookmark_add</span>
               Save Search
             </button>
             <button
               type="button"
-              title="Get Alerts — coming soon"
-              className="label-md flex cursor-default items-center gap-2 text-growth-emerald-500/50"
+              disabled={saving}
+              onClick={() => saveCurrentSearch(true)}
+              className="label-md flex items-center gap-2 rounded border border-secondary px-3 py-2 text-secondary hover:bg-secondary/10 disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[18px]">notifications_active</span>
               Get Alerts
             </button>
           </div>
         </section>
+
+        {notice && (
+          <p role="status" className="body-md text-center text-secondary">
+            {notice}
+          </p>
+        )}
 
         {/* Results */}
         <section ref={resultsRef} className="w-full scroll-mt-24">

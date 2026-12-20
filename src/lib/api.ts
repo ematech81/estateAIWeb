@@ -20,6 +20,28 @@ export class ApiClientError extends Error {
   }
 }
 
+// AuthContext registers this so an expired login signs the visitor out, rather
+// than leaving the site looking signed in while every request fails.
+let onUnauthorized: (() => void) | null = null;
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler;
+}
+
+export interface SavedSearchFilters {
+  q?: string;
+  state?: string;
+  city?: string;
+  propertyType?: PropertyType;
+  minPrice?: number;
+  maxPrice?: number;
+}
+
+export interface SavedSearch {
+  _id: string;
+  filters: SavedSearchFilters;
+  alerts: boolean;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
@@ -33,6 +55,8 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
+    // Not for a mistyped current password on the change-password form.
+    if (res.status === 401 && token && path !== '/users/me/password') onUnauthorized?.();
     throw new ApiClientError(body.message ?? 'Request failed', res.status);
   }
   return body as T;
@@ -157,6 +181,7 @@ export const api = {
   searchListings: (
     params: {
       q?: string;
+      state?: string;
       city?: string;
       limit?: number;
       page?: number;
@@ -169,6 +194,7 @@ export const api = {
   ) => {
     const query = new URLSearchParams();
     if (params.q) query.set('q', params.q);
+    if (params.state) query.set('state', params.state);
     if (params.city) query.set('city', params.city);
     if (params.limit) query.set('limit', String(params.limit));
     if (params.page) query.set('page', String(params.page));
@@ -183,7 +209,14 @@ export const api = {
     );
   },
 
-  // Public — same visibility rule as search (pending_review/active only).
+  getSavedSearches: () => request<{ searches: SavedSearch[] }>('/saved-searches'),
+  saveSearch: (input: { filters: SavedSearchFilters; alerts: boolean }) =>
+    request<{ search: SavedSearch }>('/saved-searches', { method: 'POST', body: JSON.stringify(input) }),
+  setSavedSearchAlerts: (id: string, alerts: boolean) =>
+    request<{ search: SavedSearch }>(`/saved-searches/${id}`, { method: 'PATCH', body: JSON.stringify({ alerts }) }),
+  deleteSavedSearch: (id: string) => request<void>(`/saved-searches/${id}`, { method: 'DELETE' }),
+
+  // Public — approved (active) listings only.
   getListing: (id: string) => request<{ listing: PublicProperty }>(`/listings/${id}`),
 
   // Public — fetched only after the seeker accepts the platform disclaimer,

@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { AgentSidebar } from './AgentSidebar';
+import { AppBanner } from './AppBanner';
 import { UpgradeBanner } from '@/components/agent/UpgradeBanner';
 
 // Wraps every authenticated agent page (dashboard, listing wizard, leads,
@@ -20,6 +21,7 @@ export function AgentLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-surface">
       <AgentSidebar />
       <main className="flex-1 pb-20 md:ml-64 md:pb-0">
+        <AppBanner />
         <UpgradeBanner />
         {children}
       </main>

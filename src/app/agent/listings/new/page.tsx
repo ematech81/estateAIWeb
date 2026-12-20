@@ -8,7 +8,7 @@ import { AgentLayout } from '@/components/layout/AgentLayout';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 import { DetailsForm } from '@/components/listing/DetailsForm';
 import { MediaUploader } from '@/components/listing/MediaUploader';
-import { REVIEW_NOTICE, formToCreateInput, validateRequired, type FormState } from '@/lib/listingForm';
+import { REVIEW_NOTICE, feesToForm, formToCreateInput, validateRequired, type FormState } from '@/lib/listingForm';
 import type { ListingDraft } from '@/types/property';
 
 type Mode = 'ai' | 'manual';
@@ -35,6 +35,7 @@ function blankForm(region: Region): FormState {
     priceAmount: '',
     ...regionDefaults(region),
     pricePeriod: '',
+    ...feesToForm(undefined),
     state: '',
     city: '',
     district: '',
@@ -56,6 +57,7 @@ function draftToForm(draft: ListingDraft, region: Region): FormState {
     priceAmount: draft.price.amount?.toString() ?? '',
     priceCurrency: draft.price.currency ?? defaults.priceCurrency,
     pricePeriod: draft.price.period ?? '',
+    ...feesToForm(draft.fees),
     country: draft.location.country ?? defaults.country,
     state: draft.location.state ?? '',
     city: draft.location.city ?? '',
@@ -78,11 +80,12 @@ function stepsFor(mode: Mode): string[] {
 export default function NewListingPage() {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useAuth();
-  const [mode, setMode] = useState<Mode>('ai');
+  const [mode, setMode] = useState<Mode>('manual');
   const [region, setRegion] = useState<Region>('local');
   const [step, setStep] = useState(1);
   const [rawText, setRawText] = useState('');
-  const [form, setForm] = useState<FormState | null>(null);
+  // Manual entry is the default, so its blank form exists from the start.
+  const [form, setForm] = useState<FormState | null>(() => blankForm('local'));
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
   const [generating, setGenerating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -298,17 +301,17 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
     <div className="mx-auto flex w-full max-w-sm gap-2 rounded-lg border border-border-gray-200 bg-surface-container-lowest p-1">
       <button
         type="button"
-        onClick={() => onChange('ai')}
-        className={mode === 'ai' ? 'btn-primary flex-1 !py-2 text-label-sm' : 'btn-tertiary flex-1 border-0 !py-2 text-label-sm'}
-      >
-        ✨ AI-Assisted
-      </button>
-      <button
-        type="button"
         onClick={() => onChange('manual')}
         className={mode === 'manual' ? 'btn-primary flex-1 !py-2 text-label-sm' : 'btn-tertiary flex-1 border-0 !py-2 text-label-sm'}
       >
         📝 Manual Entry
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange('ai')}
+        className={mode === 'ai' ? 'btn-primary flex-1 !py-2 text-label-sm' : 'btn-tertiary flex-1 border-0 !py-2 text-label-sm'}
+      >
+        ✨ AI-Assisted
       </button>
     </div>
   );

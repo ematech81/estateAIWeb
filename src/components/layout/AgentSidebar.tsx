@@ -20,6 +20,7 @@ const NAV_ITEMS = [
 // Desktop-only secondary items — real pages, but there's no room for them
 // in the mobile bottom tab bar's 4 slots (NAV_ITEMS above already fills it).
 const SECONDARY_ITEMS = [
+  { href: '/agent/saved-searches', label: 'Saved searches', icon: 'bookmark', match: 'saved' as const },
   { href: '/agent/analytics', label: 'Analytics', icon: 'analytics', match: 'analytics' as const },
   { href: '/agent/upgrade', label: 'Upgrade', icon: 'workspace_premium', match: 'upgrade' as const },
 ];
@@ -31,6 +32,7 @@ function useActiveSection() {
   if (pathname?.startsWith('/agent/profile')) return 'profile';
   if (pathname?.startsWith('/agent/performance')) return 'performance';
   if (pathname?.startsWith('/agent/analytics')) return 'analytics';
+  if (pathname?.startsWith('/agent/saved-searches')) return 'saved';
   if (pathname?.startsWith('/agent/settings')) return 'settings';
   if (pathname?.startsWith('/agent/upgrade')) return 'upgrade';
   return null;
@@ -154,15 +156,16 @@ export function AgentSidebar() {
       <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-border-gray-200 bg-surface-container-lowest px-gutter md:hidden">
         <Link href="/" className="block">
           {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-          <img src="/brand/logo.png" alt="EstateAI" className="h-8 w-auto" />
+          <img src="/brand/logo.png" alt="EstateAI" className="h-6 w-auto sm:h-8" />
         </Link>
-        <div className="flex items-center gap-4 text-on-surface-variant">
-          <span
-            className="material-symbols-outlined cursor-default"
-            title="Notifications — coming soon"
-          >
-            notifications
-          </span>
+        <div className="flex items-center gap-3 text-on-surface-variant">
+          <Link href="/agent/listings/new" className="label-md flex items-center rounded-full bg-secondary px-3 py-1 text-white">
+            <span className="material-symbols-outlined text-[18px]">add</span>
+            Listing
+          </Link>
+          <Link href="/agent/saved-searches" aria-label="Saved searches" className="flex">
+            <span className="material-symbols-outlined">bookmark</span>
+          </Link>
           <button type="button" onClick={handleLogout} className="label-md text-error">
             Log out
           </button>

@@ -2,7 +2,7 @@
 
 import { ReactNode, createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { clearToken, getToken, setToken as storeToken } from '@/lib/auth';
-import { api, type UserProfile } from '@/lib/api';
+import { api, setUnauthorizedHandler, type UserProfile } from '@/lib/api';
 
 interface AuthContextValue {
   isAuthenticated: boolean;
@@ -35,6 +35,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
+    setUnauthorizedHandler(() => {
+      clearToken();
+      // Read by the login page to explain why the visitor is there.
+      window.sessionStorage.setItem('estateai_expired', '1');
+      setIsAuthenticated(false);
+      setUser(null);
+    });
+
     const authed = !!getToken();
     setIsAuthenticated(authed);
     setIsLoading(false);

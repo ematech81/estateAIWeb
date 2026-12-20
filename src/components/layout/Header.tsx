@@ -1,19 +1,31 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
+import { AppBanner } from '@/components/layout/AppBanner';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 
 export function Header() {
   const { isAuthenticated, user } = useAuth();
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menu = [
+    { href: '/', label: 'Discover' },
+    { href: '/agents', label: 'Agents' },
+    { href: '/blog', label: 'Blog' },
+    { href: '/help', label: 'Help' },
+    isAuthenticated ? { href: '/agent/dashboard', label: 'Dashboard' } : { href: '/login', label: 'Sign In' },
+  ];
 
   return (
+    <>
+    <AppBanner />
     <header className="sticky top-0 z-50 w-full border-b border-border-gray-200 bg-surface">
-      <div className="container-app flex h-20 items-center justify-between">
+      <div className="container-app flex h-16 items-center justify-between gap-2 md:h-20">
         <Link href="/" className="headline-md flex items-center gap-2 text-primary">
           {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
-          <img src="/brand/logo.png" alt="EstateAI" className="h-9 w-auto" />
+          <img src="/brand/logo.png" alt="EstateAI" className="h-7 w-auto sm:h-9" />
         </Link>
 
         <nav className="hidden h-full items-center gap-8 md:flex">
@@ -23,7 +35,7 @@ export function Header() {
           <NavLink href="/help" label="Help" active={pathname?.startsWith('/help') ?? false} />
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           {isAuthenticated ? (
             <>
               {/* Logout lives on the dashboard now (and in AgentSidebar
@@ -55,9 +67,28 @@ export function Header() {
               </Link>
             </>
           )}
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            className="flex items-center p-1 text-primary md:hidden"
+          >
+            <span className="material-symbols-outlined text-[28px]">{menuOpen ? 'close' : 'menu'}</span>
+          </button>
         </div>
       </div>
+      {menuOpen && (
+        <nav className="flex flex-col border-t border-border-gray-200 bg-surface py-2 md:hidden">
+          {menu.map((item) => (
+            <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="label-md px-gutter py-3 text-primary">
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      )}
     </header>
+    </>
   );
 }
 
