@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/money';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { Header } from '@/components/layout/Header';
@@ -80,7 +81,7 @@ export default async function PropertyDetailPage({ params }: { params: Params })
                 <span className="badge-pending capitalize">{listing.listingType}</span>
               </div>
               <h1 className="headline-lg text-trust-blue-900">
-                {listing.price.currency} {listing.price.amount.toLocaleString()}
+                {formatMoney(listing.price.amount, listing.price.currency)}
                 <span className="label-md font-normal text-on-surface-variant">
                   {' '}
                   / {listing.price.period.replace('_', ' ')}

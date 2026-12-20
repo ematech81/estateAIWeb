@@ -5,6 +5,9 @@ import { uploadImage } from '@/lib/upload';
 import { ApiClientError } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
 
+// The API enforces the same limit (listing.validation.ts).
+const MAX_PHOTOS = 5;
+
 // Shared by the create wizard's Media step and the edit page — just the
 // upload grid/input, no step-flow buttons (Back/Publish live in whichever
 // page embeds this, since "publish" and "save changes" mean different
@@ -27,7 +30,9 @@ export function MediaUploader({
   async function handleFilesSelected(files: FileList | null) {
     if (!files || files.length === 0) return;
     setUploadError(null);
-    const fileArray = Array.from(files);
+    const room = Math.max(0, MAX_PHOTOS - mediaUrls.length);
+    const fileArray = Array.from(files).slice(0, room);
+    if (files.length > room) setUploadError(`A listing can have at most ${MAX_PHOTOS} photos.`);
     setUploadingCount((c) => c + fileArray.length);
     // Sequential, not Promise.all — keeps upload order predictable and
     // avoids bursting Cloudinary with N simultaneous requests for a
@@ -44,7 +49,10 @@ export function MediaUploader({
     }
   }
 
+  const full = mediaUrls.length >= MAX_PHOTOS;
+
   function handleAddUrlClick() {
+    if (full) return setUploadError(`A listing can have at most ${MAX_PHOTOS} photos.`);
     onAddUrl(urlInput);
     setUrlInput('');
   }
@@ -87,7 +95,7 @@ export function MediaUploader({
       <button
         type="button"
         onClick={() => fileInputRef.current?.click()}
-        disabled={uploadingCount > 0}
+        disabled={uploadingCount > 0 || full}
         className="btn-tertiary self-start"
       >
         {uploadingCount > 0 ? (
@@ -98,7 +106,7 @@ export function MediaUploader({
         ) : (
           <>
             <span className="material-symbols-outlined text-[18px]">add_photo_alternate</span>
-            Upload photos
+            Upload photos ({mediaUrls.length}/{MAX_PHOTOS})
           </>
         )}
       </button>

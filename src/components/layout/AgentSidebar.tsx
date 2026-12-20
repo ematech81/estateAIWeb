@@ -51,7 +51,8 @@ export function AgentSidebar() {
       {/* Desktop sidebar */}
       <nav className="fixed left-0 top-0 z-50 hidden h-screen w-64 flex-col border-r border-border-gray-200 bg-surface-gray-50 py-stack-lg md:flex">
         <Link href="/" className="mb-8 block px-gutter">
-          <h1 className="headline-md font-bold text-primary">EstateAI</h1>
+          {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+          <img src="/brand/logo.png" alt="EstateAI" className="mb-1 h-9 w-auto" />
           <p className="label-sm text-on-surface-variant">Global Marketplace</p>
         </Link>
 
@@ -151,8 +152,9 @@ export function AgentSidebar() {
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-border-gray-200 bg-surface-container-lowest px-gutter md:hidden">
-        <Link href="/" className="headline-md font-bold text-primary">
-          EstateAI
+        <Link href="/" className="block">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+          <img src="/brand/logo.png" alt="EstateAI" className="h-8 w-auto" />
         </Link>
         <div className="flex items-center gap-4 text-on-surface-variant">
           <span

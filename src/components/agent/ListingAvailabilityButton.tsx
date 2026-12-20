@@ -60,7 +60,8 @@ export function ListingAvailabilityButton({
   }
 
   // Drafts aren't published, so there's nothing to hide or restore.
-  if (listing.status === 'draft') return null;
+  // A rejected listing is resubmitted by editing it.
+  if (listing.status === 'draft' || listing.status === 'rejected') return null;
 
   // Taken down by an admin — only an admin can restore it.
   if (listing.unavailableReason === 'removed') {

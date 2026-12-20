@@ -12,13 +12,8 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-border-gray-200 bg-surface">
       <div className="container-app flex h-20 items-center justify-between">
         <Link href="/" className="headline-md flex items-center gap-2 text-primary">
-          <span
-            className="material-symbols-outlined text-growth-emerald-500"
-            style={{ fontVariationSettings: "'FILL' 1" }}
-          >
-            real_estate_agent
-          </span>
-          EstateAI
+          {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
+          <img src="/brand/logo.png" alt="EstateAI" className="h-9 w-auto" />
         </Link>
 
         <nav className="hidden h-full items-center gap-8 md:flex">

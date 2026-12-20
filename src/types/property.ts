@@ -15,7 +15,7 @@ export type PropertyType =
   | 'commercial'
   | 'other';
 export type PricePeriod = 'yearly' | 'monthly' | 'one_time' | 'nightly';
-export type PropertyStatus = 'draft' | 'pending_review' | 'active' | 'inactive';
+export type PropertyStatus = 'draft' | 'pending_review' | 'active' | 'inactive' | 'rejected';
 // Why an 'inactive' listing was taken off the market.
 // 'removed' is set only by an EstateAI admin (moderation).
 export type UnavailableReason = 'sold' | 'rented' | 'withdrawn' | 'removed';
@@ -81,6 +81,7 @@ export interface Property extends CreateListingInput {
   source: 'internal';
   status: PropertyStatus;
   unavailableReason?: UnavailableReason;
+  rejectionReason?: string;
   unavailableAt?: string;
   createdBy: string;
   createdAt: string;

@@ -9,7 +9,8 @@ import { PageLoader } from '@/components/ui/PageLoader';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 import { DetailsForm } from '@/components/listing/DetailsForm';
 import { MediaUploader } from '@/components/listing/MediaUploader';
-import { formToCreateInput, propertyToForm, validateRequired, type FormState } from '@/lib/listingForm';
+import type { Property } from '@/types/property';
+import { REVIEW_NOTICE, formToCreateInput, propertyToForm, validateRequired, type FormState } from '@/lib/listingForm';
 
 export default function EditListingPage() {
   const params = useParams<{ id: string }>();
@@ -17,6 +18,7 @@ export default function EditListingPage() {
   const { isAuthenticated, isLoading } = useAuth();
 
   const [listingId, setListingId] = useState<string | null>(null);
+  const [listing, setListing] = useState<Property | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
@@ -44,6 +46,7 @@ export default function EditListingPage() {
           return;
         }
         setListingId(match._id);
+        setListing(match);
         setForm(propertyToForm(match));
         setMediaUrls(match.media);
       })
@@ -76,7 +79,8 @@ export default function EditListingPage() {
     setSaved(false);
     setSubmitting(true);
     try {
-      await api.updateListing(listingId, formToCreateInput(form, mediaUrls));
+      const { listing: updated } = await api.updateListing(listingId, formToCreateInput(form, mediaUrls));
+      setListing(updated);
       setSaved(true);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Could not save changes');
@@ -106,6 +110,15 @@ export default function EditListingPage() {
 
           {form && (
             <>
+              {listing?.status === 'rejected' && (
+                <p role="alert" className="body-md rounded-lg bg-error/10 p-4 text-error">
+                  Rejected: {listing.rejectionReason}
+                </p>
+              )}
+              <p className="body-md text-center text-on-surface-variant">
+                If you change anything, the listing is hidden until it is approved again. {REVIEW_NOTICE}
+              </p>
+
               <DetailsForm form={form} updateField={updateField} />
 
               <div className="flex flex-col gap-stack-md rounded-xl border border-border-gray-200 bg-surface-container-lowest p-stack-lg shadow-sm">
@@ -121,14 +134,14 @@ export default function EditListingPage() {
                   {error}
                 </p>
               )}
-              {saved && <p className="body-md text-center text-secondary">Changes saved.</p>}
+              {saved && <p className="body-md text-center text-secondary">{listing?.status === 'pending_review' ? 'Saved and sent for review.' : 'Changes saved.'}</p>}
 
               <div className="flex justify-between">
                 <button type="button" onClick={() => router.push('/agent/dashboard')} className="btn-tertiary">
                   Cancel
                 </button>
                 <LoadingButton onClick={handleSave} loading={submitting} loadingText="Saving…" variant="primary">
-                  Save Changes
+                  {listing?.status === 'inactive' ? 'Save Changes' : 'Send for Review'}
                 </LoadingButton>
               </div>
             </>

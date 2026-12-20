@@ -21,10 +21,11 @@ interface Analytics {
 const LISTING_STATUS_META: Record<PropertyStatus, { label: string; dotClassName: string }> = {
   draft: { label: 'Draft', dotClassName: 'bg-on-surface-variant/50' },
   pending_review: { label: 'Pending review', dotClassName: 'bg-tertiary-container' },
+  rejected: { label: 'Rejected', dotClassName: 'bg-error' },
   active: { label: 'Active', dotClassName: 'bg-growth-emerald-500' },
   inactive: { label: 'Unavailable (sold / rented / withdrawn)', dotClassName: 'bg-error' },
 };
-const LISTING_STATUS_ORDER: PropertyStatus[] = ['draft', 'pending_review', 'active', 'inactive'];
+const LISTING_STATUS_ORDER: PropertyStatus[] = ['draft', 'pending_review', 'active', 'rejected', 'inactive'];
 
 export default function AgentAnalyticsPage() {
   const router = useRouter();

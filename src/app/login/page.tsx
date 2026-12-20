@@ -34,7 +34,7 @@ export default function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      const { token } = await api.login({ email, password });
+      const { token } = await api.login({ rememberMe, email, password });
       // "Remember me" controls where the token is persisted: localStorage
       // survives closing the browser, sessionStorage clears when the tab
       // does — a real behavioral difference, not just a cosmetic checkbox.

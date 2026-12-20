@@ -1,3 +1,4 @@
+import { formatMoney } from '@/lib/money';
 import Link from 'next/link';
 import { ImageCarousel } from '@/components/ui/ImageCarousel';
 import type { PublicProperty } from '@/types/property';
@@ -38,7 +39,7 @@ export function PropertyCard({ listing }: { listing: PublicProperty }) {
 
       <div className="flex flex-grow flex-col p-5">
         <h3 className="mb-2 text-[20px] font-bold text-trust-blue-900">
-          {listing.price.currency} {listing.price.amount.toLocaleString()}{' '}
+          {formatMoney(listing.price.amount, listing.price.currency)}{' '}
           <span className="label-sm font-normal text-on-surface-variant">
             / {listing.price.period.replace('_', ' ')}
           </span>

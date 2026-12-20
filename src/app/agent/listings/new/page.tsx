@@ -8,7 +8,7 @@ import { AgentLayout } from '@/components/layout/AgentLayout';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 import { DetailsForm } from '@/components/listing/DetailsForm';
 import { MediaUploader } from '@/components/listing/MediaUploader';
-import { formToCreateInput, validateRequired, type FormState } from '@/lib/listingForm';
+import { REVIEW_NOTICE, formToCreateInput, validateRequired, type FormState } from '@/lib/listingForm';
 import type { ListingDraft } from '@/types/property';
 
 type Mode = 'ai' | 'manual';
@@ -166,6 +166,8 @@ export default function NewListingPage() {
       setError(validationError);
       return;
     }
+
+    if (!window.confirm(`Send this property for review?\n\n${REVIEW_NOTICE}`)) return;
 
     setError(null);
     setSubmitting(true);
@@ -388,12 +390,14 @@ function MediaStep({
 
       <MediaUploader mediaUrls={mediaUrls} onAddUrl={onAddUrl} onRemove={onRemove} />
 
+      <p className="body-md text-on-surface-variant">{REVIEW_NOTICE}</p>
+
       <div className="mt-1 flex justify-between border-t border-border-gray-200 pt-stack-md">
         <button onClick={onBack} className="btn-tertiary">
           Back
         </button>
-        <LoadingButton onClick={onPublish} loading={submitting} loadingText="Publishing…" variant="secondary">
-          Publish Listing
+        <LoadingButton onClick={onPublish} loading={submitting} loadingText="Sending…" variant="secondary">
+          Send for Review
         </LoadingButton>
       </div>
     </div>

@@ -16,6 +16,8 @@ export const PROPERTY_TYPES: PropertyType[] = [
   'commercial',
   'other',
 ];
+export const REVIEW_NOTICE = 'Our team reviews every property before it goes live. This takes up to 24 hours.';
+
 export const PRICE_PERIODS: PricePeriod[] = ['yearly', 'monthly', 'one_time', 'nightly'];
 
 // Editable form state — strings everywhere so empty inputs are representable,

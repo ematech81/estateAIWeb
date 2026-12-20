@@ -112,7 +112,7 @@ export const api = {
     primaryLocation?: string;
   }) => request<AuthResponse>('/auth/register', { method: 'POST', body: JSON.stringify(input) }),
 
-  login: (input: { email: string; password: string }) =>
+  login: (input: { email: string; password: string; rememberMe?: boolean }) =>
     request<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify(input) }),
 
   // Always resolves with the same generic message, whether or not the
@@ -142,6 +142,8 @@ export const api = {
     request<{ listing: Property }>('/listings', { method: 'POST', body: JSON.stringify(input) }),
 
   getMyListings: () => request<{ listings: Property[] }>('/listings/mine'),
+
+  deleteListing: (id: string) => request<void>(`/listings/${id}`, { method: 'DELETE' }),
 
   updateListing: (id: string, input: Partial<CreateListingInput>) =>
     request<{ listing: Property }>(`/listings/${id}`, { method: 'PATCH', body: JSON.stringify(input) }),

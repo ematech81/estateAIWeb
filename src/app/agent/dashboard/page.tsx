@@ -1,9 +1,10 @@
 'use client';
 
+import { formatMoney } from '@/lib/money';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api } from '@/lib/api';
+import { api, ApiClientError } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { profileCompletionPercent } from '@/lib/profileCompletion';
 import { AgentLayout } from '@/components/layout/AgentLayout';
@@ -142,6 +143,7 @@ export default function AgentDashboardPage() {
                 <ListingCard
                   key={listing._id}
                   listing={listing}
+                  onDeleted={(id) => setListings((prev) => prev?.filter((l) => l._id !== id) ?? prev)}
                   onChange={(updated) =>
                     setListings((prev) => prev?.map((l) => (l._id === updated._id ? updated : l)) ?? prev)
                   }
@@ -157,7 +159,8 @@ export default function AgentDashboardPage() {
 
 const STATUS_META: Record<Property['status'], { label: string; icon: string; className: string }> = {
   active: { label: 'Live', icon: 'fiber_manual_record', className: 'text-growth-emerald-500' },
-  pending_review: { label: 'Pending', icon: 'schedule', className: 'text-tertiary-container' },
+  pending_review: { label: 'In review', icon: 'schedule', className: 'text-tertiary-container' },
+  rejected: { label: 'Rejected', icon: 'cancel', className: 'text-error' },
   draft: { label: 'Draft', icon: 'edit_document', className: 'text-on-surface-variant' },
   inactive: { label: 'Unavailable', icon: 'visibility_off', className: 'text-error' },
 };
@@ -166,7 +169,28 @@ const STATUS_META: Record<Property['status'], { label: string; icon: string; cla
 // rather than a generic "Inactive".
 const UNAVAILABLE_LABEL = { sold: 'Sold', rented: 'Rented', withdrawn: 'Unavailable', removed: 'Removed' } as const;
 
-function ListingCard({ listing, onChange }: { listing: Property; onChange: (updated: Property) => void }) {
+function ListingCard({
+  listing,
+  onChange,
+  onDeleted,
+}: {
+  listing: Property;
+  onChange: (updated: Property) => void;
+  onDeleted: (id: string) => void;
+}) {
+  async function handleDelete() {
+    const confirmed = window.confirm(
+      `Delete "${listing.title}"?\n\nThe listing and its view statistics will be removed for good. It still counts toward this month's listing limit. To only hide it, use "Mark unavailable" instead.`,
+    );
+    if (!confirmed) return;
+    try {
+      await api.deleteListing(listing._id);
+      onDeleted(listing._id);
+    } catch (err) {
+      window.alert(err instanceof ApiClientError ? err.message : 'Could not delete this listing.');
+    }
+  }
+
   const base = STATUS_META[listing.status];
   const status =
     listing.status === 'inactive'
@@ -194,10 +218,16 @@ function ListingCard({ listing, onChange }: { listing: Property; onChange: (upda
       </div>
       <div className="p-4">
         <p className="headline-md mb-1 font-bold text-primary">
-          {listing.price.currency} {listing.price.amount.toLocaleString()}
+          {formatMoney(listing.price.amount, listing.price.currency)}
         </p>
         <p className="body-md mb-3 text-on-surface-variant">{listing.title}</p>
-        <div className="flex items-center justify-between border-t border-gray-100 pt-3">
+        {listing.status === 'rejected' && (
+          <p className="label-sm mb-3 rounded bg-error/10 p-2 text-error">Why it was rejected: {listing.rejectionReason}</p>
+        )}
+        {listing.status === 'pending_review' && (
+          <p className="label-sm mb-3 text-on-surface-variant">Waiting for approval, usually within 24 hours.</p>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3">
           <span className="label-sm text-on-surface-variant">
             {listing.location.city} · {new Date(listing.createdAt).toLocaleDateString()}
           </span>
@@ -206,10 +236,22 @@ function ListingCard({ listing, onChange }: { listing: Property; onChange: (upda
             <Link
               href={`/agent/listings/${listing._id}/edit`}
               title="Edit listing"
-              className="rounded p-1 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-trust-blue-900"
+              className="flex items-center gap-1 rounded border border-border-gray-200 px-2 py-1 text-label-sm text-trust-blue-900 transition-colors hover:bg-surface-container-high"
             >
-              <span className="material-symbols-outlined">edit</span>
+              <span className="material-symbols-outlined text-[16px]">edit</span>
+              Edit
             </Link>
+            {listing.unavailableReason !== 'removed' && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                title="Delete listing"
+                className="flex items-center gap-1 rounded border border-border-gray-200 px-2 py-1 text-label-sm text-error transition-colors hover:bg-surface-container-high"
+              >
+                <span className="material-symbols-outlined text-[16px]">delete</span>
+                Delete
+              </button>
+            )}
           </div>
         </div>
       </div>
