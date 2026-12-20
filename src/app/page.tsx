@@ -52,7 +52,6 @@ const PROPERTY_TYPES: PropertyType[] = [
 interface SearchOverrides {
   page?: number;
   q?: string;
-  international?: boolean;
   city?: string;
   state?: string;
   propertyType?: PropertyType | '';
@@ -62,9 +61,8 @@ interface SearchOverrides {
 
 export default function HomePage() {
   const [query, setQuery] = useState('');
-  // Pill toggle, not a three-way filter — off means "show everything"
-  // (no param sent), not "local only".
-  const [international, setInternational] = useState(false);
+  // International is shown as "coming soon", as on mobile, and never filters.
+  const [showSoon, setShowSoon] = useState(false);
   const [cityFilter, setCityFilter] = useState('');
   const [stateFilter, setStateFilter] = useState('');
   const [saving, setSaving] = useState(false);
@@ -139,7 +137,6 @@ export default function HomePage() {
   async function fetchListings(overrides: SearchOverrides = {}) {
     const params = {
       q: overrides.q ?? query,
-      international: overrides.international ?? international,
       city: overrides.city ?? cityFilter,
       state: overrides.state ?? stateFilter,
       propertyType: overrides.propertyType ?? propertyTypeFilter,
@@ -155,9 +152,6 @@ export default function HomePage() {
         q: params.q.trim() || undefined,
         city: params.city.trim() || undefined,
         state: params.state || undefined,
-        // Omitted (not `false`) when off, so it means "show everything"
-        // rather than narrowing to local-only.
-        international: params.international ? true : undefined,
         propertyType: params.propertyType || undefined,
         minPrice: params.minPrice ? Number(params.minPrice) : undefined,
         maxPrice: params.maxPrice ? Number(params.maxPrice) : undefined,
@@ -179,7 +173,6 @@ export default function HomePage() {
 
     // Keep state in sync with whatever was actually just searched, so the
     // UI (filter badges, pagination) reflects reality.
-    setInternational(params.international);
     setCityFilter(params.city);
     setStateFilter(params.state);
     setPropertyTypeFilter(params.propertyType);
@@ -190,6 +183,13 @@ export default function HomePage() {
   function handleSearch(e: FormEvent) {
     e.preventDefault();
     fetchListings({ page: 1 });
+  }
+
+  const hasFilters = !!(stateFilter || cityFilter || propertyTypeFilter || minPrice || maxPrice);
+
+  function clearFilters() {
+    setNotice(null);
+    fetchListings({ state: '', city: '', propertyType: '', minPrice: '', maxPrice: '', page: 1 });
   }
 
   function handlePageChange(nextPage: number) {
@@ -246,7 +246,7 @@ export default function HomePage() {
         </section>
 
         {/* Hidden once someone is searching, so their results come first. */}
-        {!query && !stateFilter && !cityFilter && !propertyTypeFilter && !minPrice && !maxPrice && !international && (
+        {!query && !hasFilters && (
           <FeaturedCarousel />
         )}
 
@@ -308,16 +308,27 @@ export default function HomePage() {
 
             <button
               type="button"
-              onClick={() => fetchListings({ international: !international, page: 1 })}
-              className={
-                international
-                  ? 'label-md flex items-center gap-2 rounded border border-trust-blue-900 bg-surface-container-low px-4 py-2 text-trust-blue-900'
-                  : 'label-md flex items-center gap-2 rounded border border-border-gray-200 bg-surface-container-lowest px-4 py-2 text-on-surface transition-colors hover:border-trust-blue-900'
-              }
+              onClick={() => setShowSoon(true)}
+              aria-label="International listings, coming soon"
+              className="label-md flex items-center gap-2 rounded border border-border-gray-200 bg-surface-container-lowest px-4 py-2 text-on-surface transition-colors hover:border-trust-blue-900"
             >
               <span className="material-symbols-outlined text-[18px]">public</span>
               International
+              <span className="rounded-full bg-tertiary-container px-2 text-[10px] font-bold uppercase text-on-tertiary-container">
+                Soon
+              </span>
             </button>
+
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="label-md flex items-center gap-1 rounded px-3 py-2 font-bold text-error hover:bg-error/10"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+                Clear
+              </button>
+            )}
           </div>
           <div className="flex w-full justify-end gap-3 md:w-auto">
             <button
@@ -403,6 +414,35 @@ export default function HomePage() {
       </main>
 
       <Footer />
+
+      {showSoon && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setShowSoon(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="International listings, coming soon"
+            className="w-full max-w-md rounded-xl bg-surface-container-lowest p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="headline-md mb-2 text-trust-blue-900">International listings — coming soon 🌍</h3>
+            <p className="body-md mb-5 text-on-surface-variant">
+              We&apos;re onboarding verified agents outside Nigeria. Until then, search Nigerian
+              properties — our listing base is growing city by city.
+            </p>
+            <div className="flex flex-col gap-2">
+              <Link href="/register" className="btn-primary text-center">
+                List a property
+              </Link>
+              <button type="button" onClick={() => setShowSoon(false)} className="label-md py-2 text-on-surface-variant">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
