@@ -17,7 +17,7 @@ import type { Property } from '@/types/property';
 
 export default function AgentDashboardPage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading, user, logout } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const [listings, setListings] = useState<Property[] | null>(null);
   const [viewCount, setViewCount] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,10 +40,6 @@ export default function AgentDashboardPage() {
       .catch(() => {});
   }, [isLoading, isAuthenticated, router]);
 
-  function handleLogout() {
-    logout();
-  }
-
   const activeCount = listings?.filter((l) => l.status === 'active').length ?? null;
   const completion = user ? profileCompletionPercent(user) : null;
 
@@ -61,25 +57,14 @@ export default function AgentDashboardPage() {
               Here is the overview of your real estate portfolio.
             </p>
           </div>
-          {/* Logout was moved here from the public marketing Header, which no
-              longer duplicates it (AgentSidebar still has its own Log out
-              control too — this one's for a quick, explicit, always-visible
-              exit right from the dashboard itself). Red because it's the
-              one genuinely destructive-feeling action in this row. */}
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/"
-              className="label-md text-on-surface-variant transition-colors hover:text-primary"
+              className="flex items-center gap-2 rounded-lg border-2 border-secondary bg-secondary/10 px-4 py-2 text-label-md font-bold text-secondary transition-colors hover:bg-secondary/20"
             >
+              <span className="material-symbols-outlined text-[18px]">home</span>
               Go to home
             </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="label-md text-error transition-colors hover:opacity-80"
-            >
-              Logout
-            </button>
             <Link
               href="/agent/listings/new"
               className="flex items-center gap-2 rounded-lg bg-trust-blue-900 px-4 py-2 text-label-md text-white transition-opacity hover:opacity-90 md:hidden"

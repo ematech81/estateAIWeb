@@ -15,7 +15,12 @@ export function Header() {
     { href: '/agents', label: 'Agents' },
     { href: '/blog', label: 'Blog' },
     { href: '/help', label: 'Help' },
-    isAuthenticated ? { href: '/agent/dashboard', label: 'Dashboard' } : { href: '/login', label: 'Sign In' },
+    ...(isAuthenticated
+      ? [
+          { href: '/agent/dashboard', label: 'Dashboard' },
+          { href: '/agent/upgrade', label: 'Upgrade', highlight: true },
+        ]
+      : [{ href: '/login', label: 'Sign In' }]),
   ];
 
   return (
@@ -81,7 +86,17 @@ export function Header() {
       {menuOpen && (
         <nav className="flex flex-col border-t border-border-gray-200 bg-surface py-2 md:hidden">
           {menu.map((item) => (
-            <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="label-md px-gutter py-3 text-primary">
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMenuOpen(false)}
+              className={
+                'highlight' in item
+                  ? 'label-md mx-gutter my-2 flex items-center justify-center gap-2 rounded-lg bg-secondary py-3 font-bold text-white'
+                  : 'label-md px-gutter py-3 text-primary'
+              }
+            >
+              {'highlight' in item && <span className="material-symbols-outlined text-[18px]">workspace_premium</span>}
               {item.label}
             </Link>
           ))}
