@@ -211,6 +211,9 @@ export const api = {
     );
   },
 
+  reportListing: (id: string, input: { reason: string; details?: string }) =>
+    request<{ ok: boolean }>(`/listings/${id}/report`, { method: 'POST', body: JSON.stringify(input) }),
+
   getSavedSearches: () => request<{ searches: SavedSearch[] }>('/saved-searches'),
   saveSearch: (input: { filters: SavedSearchFilters; alerts: boolean }) =>
     request<{ search: SavedSearch }>('/saved-searches', { method: 'POST', body: JSON.stringify(input) }),

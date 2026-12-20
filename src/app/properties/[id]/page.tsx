@@ -7,6 +7,7 @@ import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { PropertyGallery } from '@/components/property/PropertyGallery';
 import { PropertyViewTracker } from '@/components/property/PropertyViewTracker';
 import { ContactAgentButton } from '@/components/property/ContactAgentButton';
+import { ReportListing } from '@/components/property/ReportListing';
 import { getPublishedListingById } from '@/lib/publicPropertyApi';
 import { FEE_LABELS, feeKeys, headlinePrice } from '@/lib/listingForm';
 import type { PublicProperty } from '@/types/property';
@@ -132,6 +133,8 @@ export default async function PropertyDetailPage({ params }: { params: Params })
                 </div>
               </div>
             )}
+
+            <ReportListing listingId={listing._id} />
           </div>
 
           <div className="lg:sticky lg:top-24 lg:col-span-1 lg:self-start">
