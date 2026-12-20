@@ -25,10 +25,7 @@ export default function AgentSettingsPage() {
           <EmailPreferencesSection />
           <PasswordSection />
           <DangerZone
-            onDeleted={() => {
-              logout();
-              router.push('/');
-            }}
+            onDeleted={logout}
           />
         </div>
       </div>

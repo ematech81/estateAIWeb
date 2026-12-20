@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 
 // Persistent shell for the whole authenticated agent area — supersedes
@@ -39,13 +39,11 @@ function useActiveSection() {
 }
 
 export function AgentSidebar() {
-  const router = useRouter();
   const { user, logout } = useAuth();
   const active = useActiveSection();
 
   function handleLogout() {
     logout();
-    router.push('/');
   }
 
   return (

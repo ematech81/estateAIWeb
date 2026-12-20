@@ -57,10 +57,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api.getMe().then((res) => setUser(res.user)).catch(() => {});
   }, []);
 
+  // Loads the homepage afresh instead of updating state: flipping
+  // isAuthenticated here would make the protected page you're leaving
+  // redirect to /login first.
   const logout = useCallback(() => {
     clearToken();
-    setIsAuthenticated(false);
-    setUser(null);
+    window.location.replace('/');
   }, []);
 
   return (

@@ -42,7 +42,6 @@ export default function AgentDashboardPage() {
 
   function handleLogout() {
     logout();
-    router.push('/');
   }
 
   const activeCount = listings?.filter((l) => l.status === 'active').length ?? null;
