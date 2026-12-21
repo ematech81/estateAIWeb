@@ -165,6 +165,8 @@ export const api = {
   createListing: (input: CreateListingInput) =>
     request<{ listing: Property }>('/listings', { method: 'POST', body: JSON.stringify(input) }),
 
+  dismissApprovalNotice: (id: string) => request<void>(`/listings/${id}/dismiss-approval`, { method: 'POST' }),
+
   getMyListings: () => request<{ listings: Property[] }>('/listings/mine'),
 
   deleteListing: (id: string) => request<void>(`/listings/${id}`, { method: 'DELETE' }),
