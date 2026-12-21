@@ -43,7 +43,7 @@ export default function FeaturedPage() {
       <main className="container-app flex-grow py-stack-lg">
         <h1 className="headline-lg-mobile md:headline-lg text-trust-blue-900">Featured properties</h1>
         <p className="body-md mb-6 text-on-surface-variant">
-          From our subscribed agents and owners.{' '}
+          From our Trusted agents and owners.{' '}
           <Link href="/" className="font-semibold text-secondary hover:underline">
             See all properties
           </Link>
