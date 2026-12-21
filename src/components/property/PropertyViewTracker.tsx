@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { trackEvent } from '@/lib/metaPixel';
 import { api } from '@/lib/api';
 
 // Renders nothing — records one "view" when the property details page opens,
@@ -10,6 +11,7 @@ import { api } from '@/lib/api';
 export function PropertyViewTracker({ propertyId }: { propertyId: string }) {
   useEffect(() => {
     api.trackEvent(propertyId, 'view');
+    trackEvent('ViewContent', { content_ids: [propertyId], content_type: 'product' });
   }, [propertyId]);
   return null;
 }

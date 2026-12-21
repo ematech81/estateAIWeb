@@ -9,10 +9,12 @@ export function LegalPageLayout({
   title,
   lastUpdated,
   content,
+  children,
 }: {
   title: string;
   lastUpdated: string;
   content: string;
+  children?: React.ReactNode;
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -26,6 +28,7 @@ export function LegalPageLayout({
           <div className="markdown-body">
             <ReactMarkdown>{content}</ReactMarkdown>
           </div>
+          {children}
         </div>
       </main>
 
