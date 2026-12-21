@@ -54,16 +54,19 @@ export default function EditListingPage() {
   }, [isLoading, isAuthenticated, params.id]);
 
   function updateField<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setSaved(false);
     setForm((prev) => (prev ? { ...prev, [key]: value } : prev));
   }
 
   function addMediaUrl(url: string) {
     const trimmed = url.trim();
     if (!trimmed) return;
+    setSaved(false);
     setMediaUrls((prev) => [...prev, trimmed]);
   }
 
   function removeMediaUrl(index: number) {
+    setSaved(false);
     setMediaUrls((prev) => prev.filter((_, i) => i !== index));
   }
 
@@ -81,6 +84,11 @@ export default function EditListingPage() {
     try {
       const { listing: updated } = await api.updateListing(listingId, formToCreateInput(form, mediaUrls));
       setListing(updated);
+      // The API leaves a rejected listing rejected when nothing was changed.
+      if (updated.status === 'rejected') {
+        setError('Nothing has changed, so it was not sent. Fix the problem above, then send it again.');
+        return;
+      }
       setSaved(true);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Could not save changes');
@@ -138,9 +146,9 @@ export default function EditListingPage() {
 
               <div className="flex justify-between">
                 <button type="button" onClick={() => router.push('/agent/dashboard')} className="btn-tertiary">
-                  Cancel
+                  {saved ? 'Back to dashboard' : 'Cancel'}
                 </button>
-                <LoadingButton onClick={handleSave} loading={submitting} loadingText="Saving…" variant="primary">
+                <LoadingButton onClick={handleSave} loading={submitting} loadingText="Saving…" variant="primary" disabled={saved}>
                   {listing?.status === 'inactive' ? 'Save Changes' : 'Send for Review'}
                 </LoadingButton>
               </div>

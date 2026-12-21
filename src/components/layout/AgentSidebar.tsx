@@ -49,14 +49,14 @@ export function AgentSidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <nav className="fixed left-0 top-0 z-50 hidden h-screen w-64 flex-col border-r border-border-gray-200 bg-surface-gray-50 py-stack-lg md:flex">
-        <Link href="/" className="mb-8 block px-gutter">
+      <nav className="fixed left-0 top-0 z-50 hidden h-screen w-64 flex-col border-r border-border-gray-200 bg-surface-gray-50 py-4 md:flex">
+        <Link href="/" className="mb-4 block px-gutter">
           {/* eslint-disable-next-line @next/next/no-img-element -- small local logo */}
           <img src="/brand/logo.png" alt="EstateAI" className="mb-1 h-9 w-auto" />
           <p className="label-sm text-on-surface-variant">Global Marketplace</p>
         </Link>
 
-        <div className="mb-8 flex items-center gap-3 px-gutter">
+        <div className="mb-4 flex items-center gap-3 px-gutter">
           <span className="material-symbols-outlined flex h-10 w-10 items-center justify-center rounded-full bg-surface-container-high text-on-surface-variant">
             account_circle
           </span>
@@ -70,15 +70,17 @@ export function AgentSidebar() {
           </div>
         </div>
 
-        <ul className="flex flex-grow flex-col gap-2 px-4">
+        {/* The menu scrolls on short screens, so that Log out below it is
+            always on screen. */}
+        <ul className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4">
           {NAV_ITEMS.map((item) => (
             <li key={item.label}>
               <Link
                 href={item.href}
                 className={
                   active === item.match
-                    ? 'flex items-center gap-3 rounded-xl bg-secondary-container px-4 py-3 font-bold text-on-secondary-container transition-all'
-                    : 'flex items-center gap-3 rounded-xl px-4 py-3 text-on-surface-variant transition-all hover:bg-surface-container-high'
+                    ? 'flex items-center gap-3 rounded-xl bg-secondary-container px-4 py-2 font-bold text-on-secondary-container transition-all'
+                    : 'flex items-center gap-3 rounded-xl px-4 py-2 text-on-surface-variant transition-all hover:bg-surface-container-high'
                 }
               >
                 <span className="material-symbols-outlined">{item.icon}</span>
@@ -92,8 +94,8 @@ export function AgentSidebar() {
                 href={item.href}
                 className={
                   active === item.match
-                    ? 'flex items-center gap-3 rounded-xl bg-secondary-container px-4 py-3 font-bold text-on-secondary-container transition-all'
-                    : 'flex items-center gap-3 rounded-xl px-4 py-3 text-on-surface-variant transition-all hover:bg-surface-container-high'
+                    ? 'flex items-center gap-3 rounded-xl bg-secondary-container px-4 py-2 font-bold text-on-secondary-container transition-all'
+                    : 'flex items-center gap-3 rounded-xl px-4 py-2 text-on-surface-variant transition-all hover:bg-surface-container-high'
                 }
               >
                 <span className="material-symbols-outlined">{item.icon}</span>
@@ -101,41 +103,41 @@ export function AgentSidebar() {
               </Link>
             </li>
           ))}
+          <li>
+            <Link
+              href="/agent/settings"
+              className={
+                active === 'settings'
+                  ? 'flex items-center gap-3 rounded-xl bg-secondary-container px-4 py-2 font-bold text-on-secondary-container transition-all'
+                  : 'flex items-center gap-3 rounded-xl px-4 py-2 text-on-surface-variant transition-all hover:bg-surface-container-high'
+              }
+            >
+              <span className="material-symbols-outlined">settings</span>
+              <span className="label-md">Settings</span>
+            </Link>
+          </li>
+          <li>
+            {/* /help already exists (built earlier) — it just never had a
+                sidebar link pointed at it. */}
+            <Link
+              href="/help"
+              className="flex items-center gap-3 rounded-xl px-4 py-2 text-on-surface-variant transition-all hover:bg-surface-container-high"
+            >
+              <span className="material-symbols-outlined">help</span>
+              <span className="label-md">Help Center</span>
+            </Link>
+          </li>
         </ul>
 
-        <div className="mt-auto px-4">
+        <div className="shrink-0 px-4 pt-3">
           <Link
             href="/agent/listings/new"
-            className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-trust-blue-900 py-3 text-label-md text-white transition-opacity hover:opacity-90"
+            className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-trust-blue-900 py-3 text-label-md text-white transition-opacity hover:opacity-90"
           >
             <span className="material-symbols-outlined text-[18px]">add</span>
             Add New Listing
           </Link>
-          <ul className="flex flex-col gap-2">
-            <li>
-              <Link
-                href="/agent/settings"
-                className={
-                  active === 'settings'
-                    ? 'flex items-center gap-3 rounded-xl bg-secondary-container px-4 py-2 font-bold text-on-secondary-container transition-all'
-                    : 'flex items-center gap-3 rounded-xl px-4 py-2 text-on-surface-variant transition-all hover:bg-surface-container-high'
-                }
-              >
-                <span className="material-symbols-outlined">settings</span>
-                <span className="label-md">Settings</span>
-              </Link>
-            </li>
-            <li>
-              {/* /help already exists (built earlier) — it just never had a
-                  sidebar link pointed at it. */}
-              <Link
-                href="/help"
-                className="flex items-center gap-3 rounded-xl px-4 py-2 text-on-surface-variant transition-all hover:bg-surface-container-high"
-              >
-                <span className="material-symbols-outlined">help</span>
-                <span className="label-md">Help Center</span>
-              </Link>
-            </li>
+          <ul>
             <li>
               <button
                 type="button"

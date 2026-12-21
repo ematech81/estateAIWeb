@@ -44,6 +44,10 @@ const PLAN_DISPLAY: Record<PlanTier, { name: string; price: string; period: stri
   },
 };
 
+type PaymentState = 'checking' | 'success' | 'failed' | 'slow';
+const STATUS_CHECKS = 6;
+const STATUS_CHECK_GAP_MS = 3000;
+
 export default function UpgradePage() {
   return (
     <Suspense fallback={<PageLoader label="Loading…" />}>
@@ -58,23 +62,56 @@ function UpgradeContent() {
   const { isAuthenticated, isLoading, user, setUser } = useAuth();
   const [checkingOut, setCheckingOut] = useState<PlanTier | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const justReturnedFromCheckout = Boolean(searchParams.get('reference'));
+  const [cancelling, setCancelling] = useState(false);
+  const reference = searchParams.get('reference');
+  const [paymentState, setPaymentState] = useState<PaymentState>('checking');
+  const [checkRun, setCheckRun] = useState(0);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) router.push('/login');
   }, [isLoading, isAuthenticated, router]);
 
-  // The webhook that actually activates the plan is server-to-server and
-  // can take a few seconds to arrive after KoraPay redirects the agent
-  // back here — one re-fetch of the profile a couple of seconds later is
-  // enough to pick it up without building out full polling.
+  // Coming back from KoraPay only means the buyer left checkout, not that the
+  // payment went through, so ask the API until it gives an answer.
   useEffect(() => {
-    if (!justReturnedFromCheckout) return;
-    const t = setTimeout(() => {
-      api.getMe().then((res) => setUser(res.user)).catch(() => {});
-    }, 3000);
-    return () => clearTimeout(t);
-  }, [justReturnedFromCheckout, setUser]);
+    if (!reference || !isAuthenticated) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let attempts = 0;
+    setPaymentState('checking');
+
+    async function check() {
+      attempts += 1;
+      try {
+        const { status } = await api.getPaymentStatus(reference!);
+        if (cancelled) return;
+        if (status === 'success') {
+          const res = await api.getMe();
+          if (cancelled) return;
+          setUser(res.user);
+          setPaymentState('success');
+          return;
+        }
+        if (status === 'failed') {
+          setPaymentState('failed');
+          return;
+        }
+      } catch {
+        if (cancelled) return;
+      }
+      if (attempts >= STATUS_CHECKS) {
+        setPaymentState('slow');
+        return;
+      }
+      timer = setTimeout(check, STATUS_CHECK_GAP_MS);
+    }
+
+    void check();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [reference, isAuthenticated, setUser, checkRun]);
 
   async function handleSubscribe(plan: 'basic' | 'premium') {
     setError(null);
@@ -88,7 +125,28 @@ function UpgradeContent() {
     }
   }
 
-  const currentTier = (user?.planTier ?? 'free') as PlanTier;
+  // An expired pass stays stored on the account, so check the date too —
+  // otherwise it would still read as current and couldn't be bought again.
+  const planActive = Boolean(user?.planExpiresAt && new Date(user.planExpiresAt).getTime() > Date.now());
+  const currentTier = (planActive ? (user?.planTier ?? 'free') : 'free') as PlanTier;
+
+  async function handleCancelPlan() {
+    const confirmed = window.confirm(
+      `Cancel your ${PLAN_DISPLAY[currentTier].name} plan?\n\nIt ends now, and the remaining time is not refunded.`,
+    );
+    if (!confirmed) return;
+    setError(null);
+    setCancelling(true);
+    try {
+      const res = await api.cancelPlan();
+      setUser(res.user);
+      router.replace('/agent/upgrade');
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Could not cancel the plan. Please try again.');
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   return (
     <AgentLayout>
@@ -100,22 +158,52 @@ function UpgradeContent() {
           </p>
         </div>
 
-        {justReturnedFromCheckout && (
-          <div className="rounded-lg border border-tertiary-container bg-tertiary-container/10 p-4">
+        {reference && (
+          <div
+            role="status"
+            className="rounded-lg border border-tertiary-container bg-tertiary-container/10 p-4"
+          >
             <p className="body-md text-on-surface">
-              Confirming your payment — this usually takes a few seconds. Your plan below will update
-              automatically once it&apos;s through.
+              {paymentState === 'checking' && 'Confirming your payment — this usually takes a few seconds.'}
+              {paymentState === 'success' &&
+                (planActive
+                  ? `Payment successful. Your ${PLAN_DISPLAY[currentTier].name} plan is active.`
+                  : 'Payment successful.')}
+              {paymentState === 'failed' && 'That payment did not go through. You can try again below.'}
+              {paymentState === 'slow' &&
+                "We haven't received confirmation of your payment yet. If you were charged, don't pay again — check again in a moment."}
             </p>
+            {paymentState === 'slow' && (
+              <button type="button" className="label-md mt-2 underline" onClick={() => setCheckRun((n) => n + 1)}>
+                Check again
+              </button>
+            )}
           </div>
         )}
 
         {user && (
           <p className="body-md text-on-surface-variant">
             Your current plan: <span className="font-semibold text-trust-blue-900">{PLAN_DISPLAY[currentTier].name}</span>
-            {user.planExpiresAt && (
+            {planActive && user.planExpiresAt && (
               <> — active until {new Date(user.planExpiresAt).toLocaleDateString()}</>
             )}
           </p>
+        )}
+
+        {planActive && currentTier !== 'free' && (
+          <div className="flex flex-wrap items-center gap-3">
+            <LoadingButton
+              onClick={handleCancelPlan}
+              loading={cancelling}
+              loadingText="Cancelling…"
+              variant="secondary"
+            >
+              Cancel plan
+            </LoadingButton>
+            <p className="label-sm text-on-surface-variant">
+              Plans are one-time payments. You are never charged automatically.
+            </p>
+          </div>
         )}
 
         {error && <p className="body-md text-error">{error}</p>}

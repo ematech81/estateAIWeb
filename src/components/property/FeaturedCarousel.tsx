@@ -36,7 +36,7 @@ export function FeaturedCarousel() {
             <span className="material-symbols-outlined text-tertiary-container">star</span>
             Featured properties
           </h2>
-          <p className="label-sm text-on-surface-variant">From our subscribed agents and owners</p>
+          <p className="label-sm text-on-surface-variant">From our Trusted agents and owners</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button type="button" onClick={() => scroll(-1)} aria-label="Previous featured properties" className={arrow}>

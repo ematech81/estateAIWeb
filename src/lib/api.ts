@@ -165,6 +165,8 @@ export const api = {
   createListing: (input: CreateListingInput) =>
     request<{ listing: Property }>('/listings', { method: 'POST', body: JSON.stringify(input) }),
 
+  dismissApprovalNotice: (id: string) => request<void>(`/listings/${id}/dismiss-approval`, { method: 'POST' }),
+
   getMyListings: () => request<{ listings: Property[] }>('/listings/mine'),
 
   deleteListing: (id: string) => request<void>(`/listings/${id}`, { method: 'DELETE' }),
@@ -255,6 +257,13 @@ export const api = {
   // are reported (see api/src/modules/analytics/analytics.service.ts).
   initiateCheckout: (plan: 'basic' | 'premium') =>
     request<{ checkoutUrl: string }>('/payments/checkout', { method: 'POST', body: JSON.stringify({ plan }) }),
+
+  getPaymentStatus: (reference: string) =>
+    request<{ status: 'pending' | 'success' | 'failed'; plan: 'basic' | 'premium' }>(
+      `/payments/${encodeURIComponent(reference)}`,
+    ),
+
+  cancelPlan: () => request<{ user: UserProfile }>('/payments/cancel', { method: 'POST' }),
 
   getMyAnalytics: () =>
     request<{

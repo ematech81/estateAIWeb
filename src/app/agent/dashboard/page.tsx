@@ -42,11 +42,38 @@ export default function AgentDashboardPage() {
 
   const activeCount = listings?.filter((l) => l.status === 'active').length ?? null;
   const completion = user ? profileCompletionPercent(user) : null;
+  const approved = listings?.filter((l) => l.status === 'active' && l.approvalNoticePending) ?? [];
+
+  function dismissApproval(id: string) {
+    setListings((prev) => prev?.map((l) => (l._id === id ? { ...l, approvalNoticePending: false } : l)) ?? prev);
+    // If this fails the message simply shows again next visit.
+    api.dismissApprovalNotice(id).catch(() => {});
+  }
 
   return (
     <AgentLayout>
       <div className="mx-auto max-w-container-max space-y-stack-lg px-margin-mobile py-stack-lg md:px-gutter">
         {user && !user.emailVerified && <EmailVerificationBanner />}
+
+        {approved.map((listing) => (
+          <div
+            key={listing._id}
+            role="status"
+            className="flex items-start gap-3 rounded-xl border border-secondary bg-secondary/10 p-4"
+          >
+            <span className="material-symbols-outlined text-secondary">celebration</span>
+            <p className="body-md flex-1 text-on-surface">
+              <span className="font-bold">Congratulations!</span> Your listing “{listing.title}” has been approved and
+              is now live.{' '}
+              <Link href={`/properties/${listing._id}`} className="font-semibold text-secondary underline">
+                View listing
+              </Link>
+            </p>
+            <button type="button" aria-label="Close" onClick={() => dismissApproval(listing._id)} className="flex">
+              <span className="material-symbols-outlined text-on-surface-variant">close</span>
+            </button>
+          </div>
+        ))}
 
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div>
