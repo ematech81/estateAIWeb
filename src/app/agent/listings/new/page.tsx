@@ -223,6 +223,7 @@ export default function NewListingPage() {
                   </label>
                   <textarea
                     id="ai-input"
+                    maxLength={4000}
                     value={rawText}
                     onChange={(e) => setRawText(e.target.value)}
                     rows={6}
