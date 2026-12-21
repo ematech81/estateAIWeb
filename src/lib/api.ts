@@ -256,6 +256,13 @@ export const api = {
   initiateCheckout: (plan: 'basic' | 'premium') =>
     request<{ checkoutUrl: string }>('/payments/checkout', { method: 'POST', body: JSON.stringify({ plan }) }),
 
+  getPaymentStatus: (reference: string) =>
+    request<{ status: 'pending' | 'success' | 'failed'; plan: 'basic' | 'premium' }>(
+      `/payments/${encodeURIComponent(reference)}`,
+    ),
+
+  cancelPlan: () => request<{ user: UserProfile }>('/payments/cancel', { method: 'POST' }),
+
   getMyAnalytics: () =>
     request<{
       listingsByStatus: Record<string, number>;
