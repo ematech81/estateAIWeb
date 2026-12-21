@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useRef, useState } from 'react';
+import { trackEvent } from '@/lib/metaPixel';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api, ApiClientError } from '@/lib/api';
@@ -72,6 +73,7 @@ export default function RegisterPage() {
         primaryLocation: primaryLocation || undefined,
       });
       justRegistered.current = true;
+      trackEvent('CompleteRegistration');
       login(token);
       // Straight to entering the emailed code — non-blocking, there's a
       // "Skip for now" link and a dashboard reminder banner.

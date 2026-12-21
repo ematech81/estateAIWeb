@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
+import { trackEvent } from '@/lib/metaPixel';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { api, ApiClientError } from '@/lib/api';
@@ -44,9 +45,18 @@ const PLAN_DISPLAY: Record<PlanTier, { name: string; price: string; period: stri
   },
 };
 
+const PLAN_AMOUNT = { basic: 5000, premium: 15000 };
 type PaymentState = 'checking' | 'success' | 'failed' | 'slow';
 const STATUS_CHECKS = 6;
 const STATUS_CHECK_GAP_MS = 3000;
+
+// Once per payment, however often the return page is reloaded.
+function trackPurchase(reference: string, plan: 'basic' | 'premium') {
+  const key = `estateai_purchase_${reference}`;
+  if (window.localStorage.getItem(key)) return;
+  window.localStorage.setItem(key, '1');
+  trackEvent('Purchase', { value: PLAN_AMOUNT[plan], currency: 'NGN' }, reference);
+}
 
 export default function UpgradePage() {
   return (
@@ -83,13 +93,14 @@ function UpgradeContent() {
     async function check() {
       attempts += 1;
       try {
-        const { status } = await api.getPaymentStatus(reference!);
+        const { status, plan } = await api.getPaymentStatus(reference!);
         if (cancelled) return;
         if (status === 'success') {
           const res = await api.getMe();
           if (cancelled) return;
           setUser(res.user);
           setPaymentState('success');
+          trackPurchase(reference!, plan);
           return;
         }
         if (status === 'failed') {

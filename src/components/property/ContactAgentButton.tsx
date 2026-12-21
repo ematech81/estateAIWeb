@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { trackEvent } from '@/lib/metaPixel';
 import { api, ApiClientError } from '@/lib/api';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 
@@ -51,6 +52,7 @@ export function ContactAgentButton({ propertyId, price, priceNote }: { propertyI
     try {
       const { contact: fetched } = await api.getListingContact(propertyId);
       setContact(fetched);
+      trackEvent('Contact', { content_ids: [propertyId] });
       setStep('details');
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Could not load the agent’s details. Please try again.');
