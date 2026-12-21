@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { replaceToken } from '@/lib/auth';
 import { api, ApiClientError } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { AgentLayout } from '@/components/layout/AgentLayout';
@@ -94,7 +95,8 @@ function PasswordSection() {
     setSaved(false);
     setSubmitting(true);
     try {
-      await api.changePassword({ currentPassword, newPassword });
+      const { token } = await api.changePassword({ currentPassword, newPassword });
+      if (token) replaceToken(token);
       setSaved(true);
       setCurrentPassword('');
       setNewPassword('');

@@ -25,3 +25,8 @@ export function clearToken(): void {
   window.localStorage.removeItem(TOKEN_KEY);
   window.sessionStorage.removeItem(TOKEN_KEY);
 }
+
+/** Swaps in a new token, keeping the "Remember me" choice made at sign-in. */
+export function replaceToken(token: string): void {
+  setToken(token, window.localStorage.getItem(TOKEN_KEY) !== null);
+}

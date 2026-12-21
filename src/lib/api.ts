@@ -56,7 +56,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     // Not for a mistyped current password on the change-password form.
-    if (res.status === 401 && token && path !== '/users/me/password') onUnauthorized?.();
+    if (res.status === 401 && token && token === getToken() && path !== '/users/me/password') onUnauthorized?.();
     throw new ApiClientError(body.message ?? 'Request failed', res.status);
   }
   return body as T;
@@ -246,7 +246,7 @@ export const api = {
   }) => request<{ user: UserProfile }>('/users/me', { method: 'PATCH', body: JSON.stringify(input) }),
 
   changePassword: (input: { currentPassword: string; newPassword: string }) =>
-    request<{ message: string }>('/users/me/password', { method: 'PATCH', body: JSON.stringify(input) }),
+    request<{ message: string; token?: string }>('/users/me/password', { method: 'PATCH', body: JSON.stringify(input) }),
 
   // 204 No Content — nothing to parse, but request() always calls
   // res.json() first; that .catch(() => ({})) fallback in request() makes
