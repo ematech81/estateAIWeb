@@ -125,6 +125,28 @@ export interface PerformanceReport {
   listings: ListingPerformance[];
 }
 
+// Which step of the search found these results. Anything but "exact" means the
+// listings are close matches, not everything the visitor typed.
+export type MatchTier = 'exact' | 'location_bedrooms' | 'location' | 'attributes' | 'text' | 'none';
+
+export interface SearchListingsResponse {
+  listings: PublicProperty[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  matchTier?: MatchTier;
+  // What the typed text was read as; only present when text was searched.
+  parsed?: {
+    location?: string;
+    bedrooms?: number;
+    propertyType?: string;
+    selfContained?: boolean;
+    minPrice?: number;
+    maxPrice?: number;
+  };
+}
+
 export const api = {
   register: (input: {
     email: string;
@@ -208,7 +230,7 @@ export const api = {
     if (params.maxPrice != null) query.set('maxPrice', String(params.maxPrice));
     if (params.agentId) query.set('agentId', params.agentId);
     const qs = query.toString();
-    return request<{ listings: PublicProperty[]; total: number; page: number; limit: number; totalPages: number }>(
+    return request<SearchListingsResponse>(
       `/listings${qs ? `?${qs}` : ''}`,
     );
   },
