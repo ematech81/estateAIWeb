@@ -289,7 +289,7 @@ export const api = {
   getMyPerformance: (days: 7 | 30 | 90 = 30) => request<PerformanceReport>(`/analytics/performance?days=${days}`),
 
   getUploadSignature: () =>
-    request<{ timestamp: number; signature: string; apiKey: string; cloudName: string; folder: string }>(
+    request<{ timestamp: number; signature: string; apiKey: string; cloudName: string; folder: string; allowedFormats?: string }>(
       '/uploads/signature',
       { method: 'POST' },
     ),

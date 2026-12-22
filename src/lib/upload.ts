@@ -33,7 +33,7 @@ async function shrinkImage(file: File): Promise<Blob> {
 // backend only signs the request (see api/src/modules/uploads), it never
 // receives or proxies the file bytes.
 export async function uploadImage(file: File): Promise<string> {
-  const { timestamp, signature, apiKey, cloudName, folder } = await api.getUploadSignature();
+  const { timestamp, signature, apiKey, cloudName, folder, allowedFormats } = await api.getUploadSignature();
 
   const form = new FormData();
   form.append('file', await shrinkImage(file));
@@ -41,6 +41,8 @@ export async function uploadImage(file: File): Promise<string> {
   form.append('timestamp', String(timestamp));
   form.append('signature', signature);
   form.append('folder', folder);
+  // Part of what the API signed, so it has to be sent exactly as given.
+  if (allowedFormats) form.append('allowed_formats', allowedFormats);
 
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
     method: 'POST',
