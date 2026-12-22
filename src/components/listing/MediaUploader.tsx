@@ -24,8 +24,6 @@ export function MediaUploader({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadingCount, setUploadingCount] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [showUrlFallback, setShowUrlFallback] = useState(false);
-  const [urlInput, setUrlInput] = useState('');
 
   async function handleFilesSelected(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -50,12 +48,6 @@ export function MediaUploader({
   }
 
   const full = mediaUrls.length >= MAX_PHOTOS;
-
-  function handleAddUrlClick() {
-    if (full) return setUploadError(`A listing can have at most ${MAX_PHOTOS} photos.`);
-    onAddUrl(urlInput);
-    setUrlInput('');
-  }
 
   return (
     <div className="flex flex-col gap-stack-md">
@@ -112,29 +104,6 @@ export function MediaUploader({
       </button>
 
       {uploadError && <p className="body-md text-error">{uploadError}</p>}
-
-      {showUrlFallback ? (
-        <div className="flex gap-2">
-          <input
-            type="url"
-            value={urlInput}
-            onChange={(e) => setUrlInput(e.target.value)}
-            placeholder="https://…"
-            className="input-standard"
-          />
-          <button type="button" onClick={handleAddUrlClick} className="btn-tertiary shrink-0">
-            Add
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setShowUrlFallback(true)}
-          className="label-md self-start text-on-surface-variant underline"
-        >
-          or paste an image URL instead
-        </button>
-      )}
     </div>
   );
 }
