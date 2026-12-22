@@ -252,6 +252,18 @@ export default function RegisterPage() {
                 </p>
               )}
 
+              <p className="label-sm text-center text-on-surface-variant">
+                By creating an account you agree to our{' '}
+                <Link href="/terms" target="_blank" className="font-semibold underline">
+                  Terms of Service
+                </Link>{' '}
+                and acknowledge our{' '}
+                <Link href="/privacy" target="_blank" className="font-semibold underline">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+
               <LoadingButton
                 type="submit"
                 loading={submitting}
