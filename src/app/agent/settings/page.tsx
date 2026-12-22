@@ -152,6 +152,7 @@ function PasswordSection() {
 function DangerZone({ onDeleted }: { onDeleted: () => void }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -159,7 +160,7 @@ function DangerZone({ onDeleted }: { onDeleted: () => void }) {
     setError(null);
     setDeleting(true);
     try {
-      await api.deleteAccount();
+      await api.deleteAccount(password);
       onDeleted();
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Could not delete your account.');
@@ -197,6 +198,17 @@ function DangerZone({ onDeleted }: { onDeleted: () => void }) {
             />
           </label>
 
+          <label className="label-md flex flex-col gap-1 text-on-surface-variant">
+            Your password
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              className="input-standard"
+            />
+          </label>
+
           {error && <p className="body-md text-error">{error}</p>}
 
           <div className="flex gap-2">
@@ -205,6 +217,7 @@ function DangerZone({ onDeleted }: { onDeleted: () => void }) {
               onClick={() => {
                 setConfirmOpen(false);
                 setConfirmText('');
+                setPassword('');
                 setError(null);
               }}
               className="btn-tertiary"
@@ -213,7 +226,7 @@ function DangerZone({ onDeleted }: { onDeleted: () => void }) {
             </button>
             <LoadingButton
               onClick={handleDelete}
-              disabled={confirmText !== DELETE_CONFIRM_PHRASE}
+              disabled={confirmText !== DELETE_CONFIRM_PHRASE || !password}
               loading={deleting}
               loadingText="Deleting…"
               variant="secondary"

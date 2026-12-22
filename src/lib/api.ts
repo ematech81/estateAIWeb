@@ -251,7 +251,8 @@ export const api = {
   // 204 No Content — nothing to parse, but request() always calls
   // res.json() first; that .catch(() => ({})) fallback in request() makes
   // an empty body safe to await here too.
-  deleteAccount: () => request<Record<string, never>>('/users/me', { method: 'DELETE' }),
+  deleteAccount: (password: string) =>
+    request<Record<string, never>>('/users/me', { method: 'DELETE', body: JSON.stringify({ password }) }),
 
   // Real numbers we already store — no view/click tracking exists, so none
   // are reported (see api/src/modules/analytics/analytics.service.ts).
