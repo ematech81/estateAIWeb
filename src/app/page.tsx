@@ -67,7 +67,7 @@ export default function HomePage() {
   const [stateFilter, setStateFilter] = useState('');
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const router = useRouter();
   const [propertyTypeFilter, setPropertyTypeFilter] = useState<PropertyType | ''>('');
   const [minPrice, setMinPrice] = useState('');
@@ -466,15 +466,37 @@ export default function HomePage() {
             </p>
           </div>
           <div className="flex w-full gap-4 md:w-auto">
-            <Link
-              href="/register"
-              className="w-full rounded border border-trust-blue-900 bg-surface-container-lowest px-6 py-3 text-center text-label-md font-medium text-trust-blue-900 transition-colors hover:bg-surface-container-high md:w-auto"
-            >
-              Become an Agent
-            </Link>
-            <Link href="/register" className="btn-primary w-full md:w-auto">
-              List Property
-            </Link>
+            {authLoading ? (
+              // Until we know whether someone is signed in, show neither set of buttons.
+              <>
+                <div aria-hidden className="h-12 w-full animate-pulse rounded bg-surface-container-high md:w-40" />
+                <div aria-hidden className="h-12 w-full animate-pulse rounded bg-surface-container-high md:w-36" />
+              </>
+            ) : isAuthenticated ? (
+              <>
+                <Link
+                  href="/agent/dashboard"
+                  className="w-full rounded border border-trust-blue-900 bg-surface-container-lowest px-6 py-3 text-center text-label-md font-medium text-trust-blue-900 transition-colors hover:bg-surface-container-high md:w-auto"
+                >
+                  My Listings
+                </Link>
+                <Link href="/agent/listings/new" className="btn-primary w-full md:w-auto">
+                  List Property
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/register"
+                  className="w-full rounded border border-trust-blue-900 bg-surface-container-lowest px-6 py-3 text-center text-label-md font-medium text-trust-blue-900 transition-colors hover:bg-surface-container-high md:w-auto"
+                >
+                  Become an Agent
+                </Link>
+                <Link href="/register" className="btn-primary w-full md:w-auto">
+                  List Property
+                </Link>
+              </>
+            )}
           </div>
         </section>
       </main>
