@@ -86,6 +86,9 @@ export default function HomePage() {
   // shows feedback instead of the page appearing to do nothing.
   const [searching, setSearching] = useState(false);
   const resultsRef = useRef<HTMLElement>(null);
+  const searchBoxRef = useRef<HTMLTextAreaElement>(null);
+  // Each search gets a number; only the newest one may update the screen.
+  const latestRequest = useRef(0);
 
   useEffect(() => {
     // A saved search opens this page with its filters in the address.
@@ -148,6 +151,9 @@ export default function HomePage() {
       page: overrides.page ?? 1,
     };
 
+    const requestId = ++latestRequest.current;
+    const isLatest = () => requestId === latestRequest.current;
+
     setError(null);
     setSearching(true);
     try {
@@ -161,6 +167,7 @@ export default function HomePage() {
         page: params.page,
         limit: PAGE_SIZE,
       });
+      if (!isLatest()) return;
       setListings(res.listings);
       setPage(res.page);
       setTotalPages(res.totalPages);
@@ -168,6 +175,7 @@ export default function HomePage() {
       setMatchTier(res.matchTier ?? 'exact');
       setParsed(res.parsed);
     } catch (err) {
+      if (!isLatest()) return;
       setError(err instanceof ApiClientError ? err.message : 'Could not load listings right now.');
       setListings([]);
       setTotalPages(1);
@@ -175,7 +183,7 @@ export default function HomePage() {
       setMatchTier('none');
       setParsed(undefined);
     } finally {
-      setSearching(false);
+      if (isLatest()) setSearching(false);
     }
 
     // Keep state in sync with whatever was actually just searched, so the
@@ -187,6 +195,21 @@ export default function HomePage() {
     setMaxPrice(params.maxPrice);
   }
 
+  // A saved search puts its filters in the address; once the visitor clears the
+  // search, a reload must not bring them back.
+  function forgetAddressFilters() {
+    if (window.location.search) window.history.replaceState(null, '', window.location.pathname);
+  }
+
+  // Empties the box and shows the normal list again (filters stay on).
+  function clearSearchText() {
+    setNotice(null);
+    setQuery('');
+    forgetAddressFilters();
+    fetchListings({ q: '', page: 1 });
+    searchBoxRef.current?.focus();
+  }
+
   function handleSearch(e: FormEvent) {
     e.preventDefault();
     fetchListings({ page: 1 });
@@ -196,6 +219,7 @@ export default function HomePage() {
 
   function clearFilters() {
     setNotice(null);
+    forgetAddressFilters();
     fetchListings({ state: '', city: '', propertyType: '', minPrice: '', maxPrice: '', page: 1 });
   }
 
@@ -224,8 +248,17 @@ export default function HomePage() {
                 auto_awesome
               </span>
               <textarea
+                ref={searchBoxRef}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setQuery(next);
+                  // Deleting the text by hand also brings the normal list back.
+                  if (!next.trim() && query.trim()) {
+                    forgetAddressFilters();
+                    fetchListings({ q: '', page: 1 });
+                  }
+                }}
                 onKeyDown={(e) => {
                   // Enter submits (matches a single-line search box's
                   // behavior); Shift+Enter still inserts a newline for
@@ -236,8 +269,18 @@ export default function HomePage() {
                   }
                 }}
                 placeholder="e.g., 3-bedroom apartment in Lekki, ₦5M - ₦8M, with a pool and 24/7 power"
-                className="body-lg min-h-[150px] w-full resize-none border-none bg-transparent py-4 pl-11 pr-4 text-on-surface placeholder:text-outline-variant focus:outline-none focus:ring-0"
+                className="body-lg min-h-[150px] w-full resize-none border-none bg-transparent py-4 pl-11 pr-12 text-on-surface placeholder:text-outline-variant focus:outline-none focus:ring-0"
               />
+              {query && (
+                <button
+                  type="button"
+                  onClick={clearSearchText}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-trust-blue-900"
+                >
+                  <span className="material-symbols-outlined text-[20px]">close</span>
+                </button>
+              )}
               <LoadingButton
                 type="submit"
                 loading={searching}
