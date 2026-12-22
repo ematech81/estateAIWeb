@@ -10,7 +10,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { FeaturedCarousel } from '@/components/property/FeaturedCarousel';
 import { StateFilter } from '@/components/property/StateFilter';
-import { api, ApiClientError, type SavedSearchFilters } from '@/lib/api';
+import { api, ApiClientError, type MatchTier, type SavedSearchFilters, type SearchListingsResponse } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import type { PropertyType, PublicProperty } from '@/types/property';
@@ -77,6 +77,9 @@ export default function HomePage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
+  // How closely the results match what was typed (see MatchTier in lib/api).
+  const [matchTier, setMatchTier] = useState<MatchTier>('exact');
+  const [parsed, setParsed] = useState<SearchListingsResponse['parsed']>(undefined);
   const [error, setError] = useState<string | null>(null);
   // Separate from `listings === null` (the very first load): tracks a
   // re-search too, so hitting "Search" again with existing results still
@@ -162,11 +165,15 @@ export default function HomePage() {
       setPage(res.page);
       setTotalPages(res.totalPages);
       setTotal(res.total);
+      setMatchTier(res.matchTier ?? 'exact');
+      setParsed(res.parsed);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Could not load listings right now.');
       setListings([]);
       setTotalPages(1);
       setTotal(0);
+      setMatchTier('none');
+      setParsed(undefined);
     } finally {
       setSearching(false);
     }
@@ -370,7 +377,23 @@ export default function HomePage() {
           {(listings === null || searching) && <PageLoader label="Loading properties…" />}
           {error && !searching && <p className="body-md text-error">{error}</p>}
 
-          {!searching && listings && listings.length === 0 && <EmptyResults />}
+          {!searching && listings && listings.length === 0 && !error && (
+            <EmptyResults
+              hasFilters={hasFilters}
+              onClearFilters={clearFilters}
+              onExample={(text) => {
+                setNotice(null);
+                setQuery(text);
+                fetchListings({ q: text, page: 1 });
+              }}
+            />
+          )}
+
+          {!searching && listings && listings.length > 0 && closeMatchMessage(matchTier, parsed) && (
+            <p role="status" className="body-md mb-6 rounded-lg bg-surface-container p-4 text-on-surface-variant">
+              {closeMatchMessage(matchTier, parsed)}
+            </p>
+          )}
 
           {!searching && listings && listings.length > 0 && (
             <>
@@ -548,14 +571,72 @@ function PriceRangePanel({
   );
 }
 
-function EmptyResults() {
+const EXAMPLE_SEARCHES = ['3 bedroom apartment in Lekki', '2 bedroom in Ikeja', 'Self-contained in Yaba', 'Land in Abuja'];
+
+// Said above results that are close to, but not exactly, what was typed.
+function closeMatchMessage(tier: MatchTier, parsed: SearchListingsResponse['parsed']): string | null {
+  const area = parsed?.location
+    ? parsed.location.replace(/\b[a-z]/g, (c) => c.toUpperCase())
+    : null;
+  const beds = parsed?.bedrooms != null ? `${parsed.bedrooms}-bedroom` : null;
+  const kind = parsed?.propertyType ? parsed.propertyType.replace(/_/g, ' ') : null;
+  switch (tier) {
+    case 'location_bedrooms':
+      return area ? `No exact match for everything you typed. Showing ${beds ?? ''} properties in ${area}.`.replace('  ', ' ') : null;
+    case 'location':
+      if (!area) return null;
+      return beds
+        ? `No exact ${beds} matches in ${area}. Showing other properties in ${area}.`
+        : `No exact match for everything you typed. Showing other properties in ${area}.`;
+    case 'attributes': {
+      const what = [beds, kind].filter(Boolean).join(' ');
+      return `We couldn’t match everything you typed. Showing ${what ? what + ' ' : ''}listings from other areas.`;
+    }
+    case 'text':
+      return 'No exact match. Showing properties that mention what you typed.';
+    default:
+      return null;
+  }
+}
+
+function EmptyResults({
+  hasFilters,
+  onClearFilters,
+  onExample,
+}: {
+  hasFilters: boolean;
+  onClearFilters: () => void;
+  onExample: (text: string) => void;
+}) {
   return (
     <div className="elevation-1 rounded-lg p-10 text-center">
-      <p className="body-md text-on-surface-variant">
-        No properties match yet — our listing base is growing city by city. Check back soon, or
-        broaden your search.
+      <p className="headline-md mb-2 text-trust-blue-900">Awsh! No property found.</p>
+      <p className="body-md mx-auto max-w-xl text-on-surface-variant">
+        Try including the city or area, like “3 bedroom apartment in Lekki” or “2 bedroom in Ikeja”.
+      </p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        {EXAMPLE_SEARCHES.map((example) => (
+          <button
+            key={example}
+            type="button"
+            onClick={() => onExample(example)}
+            className="label-md rounded-full border border-border-gray-200 bg-surface-container-lowest px-4 py-2 text-trust-blue-900 transition-colors hover:border-trust-blue-900"
+          >
+            {example}
+          </button>
+        ))}
+      </div>
+      {hasFilters && (
+        <p className="body-md mt-5 text-on-surface-variant">
+          You also have filters on.{' '}
+          <button type="button" onClick={onClearFilters} className="font-bold text-trust-blue-900 underline">
+            Clear filters
+          </button>
+        </p>
+      )}
+      <p className="body-md mt-5 text-on-surface-variant">
+        Or tap <strong>Save Search</strong> or <strong>Get Alerts</strong> above, and we’ll tell you when one comes up.
       </p>
     </div>
   );
 }
-
