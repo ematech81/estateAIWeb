@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { uploadImage } from '@/lib/upload';
 import { ApiClientError } from '@/lib/api';
 import { Spinner } from '@/components/ui/Spinner';
+import { MIN_PHOTOS } from '@/lib/listingForm';
 
 // The API enforces the same limit (listing.validation.ts).
 const MAX_PHOTOS = 5;
@@ -102,6 +103,10 @@ export function MediaUploader({
           </>
         )}
       </button>
+
+      <p className={`label-md ${mediaUrls.length >= MIN_PHOTOS ? 'text-on-surface-variant' : 'text-error'}`}>
+        At least {MIN_PHOTOS} photos are required, so customers can see the property.
+      </p>
 
       {uploadError && <p className="body-md text-error">{uploadError}</p>}
     </div>

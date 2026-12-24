@@ -1,5 +1,6 @@
 'use client';
 
+import { ListPropertyLink } from '@/components/agent/ListPropertyLink';
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Header } from '@/components/layout/Header';
@@ -480,9 +481,7 @@ export default function HomePage() {
                 >
                   My Listings
                 </Link>
-                <Link href="/agent/listings/new" className="btn-primary w-full md:w-auto">
-                  List Property
-                </Link>
+                <ListPropertyLink className="btn-primary w-full md:w-auto">List Property</ListPropertyLink>
               </>
             ) : (
               <>

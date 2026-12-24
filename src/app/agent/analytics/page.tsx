@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiClientError } from '@/lib/api';
@@ -13,6 +14,7 @@ import type { PropertyStatus } from '@/types/property';
 interface Analytics {
   listingsByStatus: Record<string, number>;
   listingsByMonth: { month: string; count: number }[];
+  limited?: boolean;
 }
 
 // Listing-inventory numbers, derived from Property documents the agent
@@ -78,7 +80,17 @@ export default function AgentAnalyticsPage() {
             <div className="rounded-xl border border-border-gray-200 bg-surface-container-lowest p-6">
               <h2 className="headline-md mb-1 font-bold text-on-surface">Listings created over time</h2>
               <p className="label-sm mb-4 text-on-surface-variant">By month, since your first listing.</p>
-              <ListingsOverTimeChart data={data.listingsByMonth} />
+              {data.limited ? (
+                <p className="body-md text-on-surface-variant">
+                  The month-by-month history is available on Basic and Premium.{' '}
+                  <Link href="/agent/upgrade" className="font-bold underline">
+                    Upgrade to see it
+                  </Link>
+                  .
+                </p>
+              ) : (
+                <ListingsOverTimeChart data={data.listingsByMonth} />
+              )}
             </div>
           </>
         )}

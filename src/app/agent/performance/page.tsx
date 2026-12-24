@@ -1,5 +1,6 @@
 'use client';
 
+import { ListPropertyLink } from '@/components/agent/ListPropertyLink';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -57,19 +58,27 @@ export default function AgentPerformancePage() {
             </p>
           </div>
           <div className="flex gap-1 rounded-lg border border-border-gray-200 bg-surface-container-lowest p-1" role="group" aria-label="Date range">
-            {RANGES.map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setDays(r)}
-                aria-pressed={days === r}
-                className={`label-md rounded px-3 py-1 transition-colors ${
-                  days === r ? 'bg-trust-blue-900 text-white' : 'text-on-surface-variant hover:bg-surface-container-high'
-                }`}
-              >
-                {r} days
-              </button>
-            ))}
+            {RANGES.map((r) => {
+              // Free accounts only see the last 7 days.
+              const locked = !!report?.limited && r !== 7;
+              const active = report?.limited ? r === 7 : days === r;
+              return (
+                <button
+                  key={r}
+                  type="button"
+                  disabled={locked}
+                  title={locked ? 'Upgrade to see more days' : undefined}
+                  onClick={() => setDays(r)}
+                  aria-pressed={active}
+                  className={`label-md rounded px-3 py-1 transition-colors ${
+                    active ? 'bg-trust-blue-900 text-white' : 'text-on-surface-variant hover:bg-surface-container-high'
+                  } ${locked ? 'cursor-not-allowed opacity-50' : ''}`}
+                >
+                  {locked && <span className="material-symbols-outlined mr-1 align-middle text-[14px]">lock</span>}
+                  {r} days
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -78,6 +87,17 @@ export default function AgentPerformancePage() {
 
         {report && (
           <>
+            {report.limited && (
+              <div className="flex flex-col gap-3 rounded-xl border border-tertiary-container bg-tertiary-container/10 p-4 md:flex-row md:items-center md:justify-between">
+                <p className="label-md text-on-surface">
+                  You&apos;re on the Free plan, so you see totals for the last 7 days. Upgrade to see 30 and 90 days
+                  and a breakdown for each listing.
+                </p>
+                <Link href="/agent/upgrade" className="btn-primary shrink-0 text-center">
+                  Upgrade
+                </Link>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-gutter">
               <MetricCard icon="visibility" label="Views" value={report.totals.views} />
               <MetricCard icon="groups" label="Unique visitors" value={report.totals.uniqueVisitors} />
@@ -101,12 +121,18 @@ export default function AgentPerformancePage() {
 
             <div className="rounded-xl border border-border-gray-200 bg-surface-container-lowest p-6">
               <h2 className="headline-md mb-4 font-bold text-on-surface">By listing</h2>
-              {report.listings.length === 0 ? (
+              {report.limited ? (
+                <p className="body-md text-on-surface-variant">
+                  The breakdown for each listing is available on Basic and Premium.{' '}
+                  <Link href="/agent/upgrade" className="font-bold underline">
+                    Upgrade to see it
+                  </Link>
+                  .
+                </p>
+              ) : report.listings.length === 0 ? (
                 <p className="body-md text-on-surface-variant">
                   You have no listings yet.{' '}
-                  <Link href="/agent/listings/new" className="underline">
-                    Add your first listing
-                  </Link>{' '}
+                  <ListPropertyLink className="underline">Add your first listing</ListPropertyLink>{' '}
                   and its numbers will show up here.
                 </p>
               ) : (

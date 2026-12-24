@@ -1,5 +1,6 @@
 'use client';
 
+import { ListPropertyLink } from '@/components/agent/ListPropertyLink';
 import { formatMoney } from '@/lib/money';
 import { headlinePrice } from '@/lib/listingForm';
 import Link from 'next/link';
@@ -92,13 +93,10 @@ export default function AgentDashboardPage() {
               <span className="material-symbols-outlined text-[18px]">home</span>
               Go to home
             </Link>
-            <Link
-              href="/agent/listings/new"
-              className="flex items-center gap-2 rounded-lg bg-trust-blue-900 px-4 py-2 text-label-md text-white transition-opacity hover:opacity-90 md:hidden"
-            >
+            <ListPropertyLink className="flex items-center gap-2 rounded-lg bg-trust-blue-900 px-4 py-2 text-label-md text-white transition-opacity hover:opacity-90 md:hidden">
               <span className="material-symbols-outlined text-[18px]">add</span>
               New Listing
-            </Link>
+            </ListPropertyLink>
           </div>
         </div>
 
@@ -143,9 +141,7 @@ export default function AgentDashboardPage() {
                 You haven&apos;t listed a property yet. Describe one in your own words and let AI
                 structure it for you.
               </p>
-              <Link href="/agent/listings/new" className="btn-primary">
-                Create your first listing
-              </Link>
+              <ListPropertyLink className="btn-primary">Create your first listing</ListPropertyLink>
             </div>
           )}
 

@@ -110,6 +110,15 @@ export function validateRequired(form: FormState): string | null {
   return null;
 }
 
+// Customers must be able to see the property, so a listing needs at least this
+// many photos. The API enforces the same number (listing.validation.ts).
+export const MIN_PHOTOS = 2;
+
+export function validatePhotos(count: number): string | null {
+  if (count >= MIN_PHOTOS) return null;
+  return `Add at least ${MIN_PHOTOS} photos so customers can see the property. You have added ${count}.`;
+}
+
 export function formToCreateInput(form: FormState, mediaUrls: string[]): CreateListingInput {
   return {
     title: form.title,

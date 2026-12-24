@@ -1,5 +1,6 @@
 'use client';
 
+import { useListingGate } from '@/context/ListingGateContext';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, ApiClientError } from '@/lib/api';
@@ -8,7 +9,8 @@ import { AgentLayout } from '@/components/layout/AgentLayout';
 import { LoadingButton } from '@/components/ui/LoadingButton';
 import { DetailsForm } from '@/components/listing/DetailsForm';
 import { MediaUploader } from '@/components/listing/MediaUploader';
-import { REVIEW_NOTICE, feesToForm, formToCreateInput, validateRequired, type FormState } from '@/lib/listingForm';
+import { REVIEW_NOTICE, feesToForm, formToCreateInput, validatePhotos, validateRequired, type FormState } from '@/lib/listingForm';
+import { MessageDialog } from '@/components/ui/MessageDialog';
 import type { ListingDraft } from '@/types/property';
 
 type Mode = 'ai' | 'manual';
@@ -80,6 +82,7 @@ function stepsFor(mode: Mode): string[] {
 export default function NewListingPage() {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useAuth();
+  const { openLimit, showLimit } = useListingGate();
   const [mode, setMode] = useState<Mode>('manual');
   const [region, setRegion] = useState<Region>('local');
   const [step, setStep] = useState(1);
@@ -90,10 +93,34 @@ export default function NewListingPage() {
   const [generating, setGenerating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Form problems also open as a pop-up: an inline message can sit out of sight on a long form.
+  const [popup, setPopup] = useState<string | null>(null);
+
+  function showProblem(message: string) {
+    setError(message);
+    setPopup(message);
+  }
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) router.push('/login');
   }, [isLoading, isAuthenticated, router]);
+
+  // Arrived by a bookmark or a typed address while the plan is full: show the
+  // upgrade pop-up (on the dashboard) instead of an empty form.
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return;
+    api
+      .getListingQuota()
+      .then((q) => {
+        if (!q.canList) {
+          openLimit(q);
+          router.replace('/agent/dashboard');
+        }
+      })
+      .catch(() => {
+        // Could not check; the server still decides when the listing is sent.
+      });
+  }, [isLoading, isAuthenticated, openLimit, router]);
 
   const steps = stepsFor(mode);
 
@@ -145,7 +172,7 @@ export default function NewListingPage() {
     if (!form) return;
     const validationError = validateRequired(form);
     if (validationError) {
-      setError(validationError);
+      showProblem(validationError);
       return;
     }
     setError(null);
@@ -164,9 +191,9 @@ export default function NewListingPage() {
 
   async function handlePublish() {
     if (!form) return;
-    const validationError = validateRequired(form);
+    const validationError = validateRequired(form) ?? validatePhotos(mediaUrls.length);
     if (validationError) {
-      setError(validationError);
+      showProblem(validationError);
       return;
     }
 
@@ -178,7 +205,12 @@ export default function NewListingPage() {
       await api.createListing(formToCreateInput(form, mediaUrls));
       router.push('/agent/dashboard');
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Could not submit listing');
+      if (err instanceof ApiClientError && err.code === 'LISTING_LIMIT_REACHED') {
+        void showLimit();
+        setError(err.message);
+      } else {
+        showProblem(err instanceof ApiClientError ? err.message : 'Could not submit listing');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -293,6 +325,7 @@ export default function NewListingPage() {
           )}
         </div>
       </div>
+      <MessageDialog message={popup} onClose={() => setPopup(null)} />
     </AgentLayout>
   );
 }

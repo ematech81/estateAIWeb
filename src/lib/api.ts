@@ -15,6 +15,8 @@ export class ApiClientError extends Error {
   constructor(
     message: string,
     public status: number,
+    // A short machine-readable reason some errors carry, e.g. LISTING_LIMIT_REACHED.
+    public code?: string,
   ) {
     super(message);
   }
@@ -57,7 +59,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     // Not for a mistyped current password on the change-password form.
     if (res.status === 401 && token && token === getToken() && path !== '/users/me/password') onUnauthorized?.();
-    throw new ApiClientError(body.message ?? 'Request failed', res.status);
+    throw new ApiClientError(body.message ?? 'Request failed', res.status, body.details?.code);
   }
   return body as T;
 }
@@ -118,11 +120,24 @@ export interface ListingPerformance {
   contactReveals: number;
 }
 
+// How many listings the signed-in user may still create this month.
+export interface ListingQuota {
+  tier: 'free' | 'basic' | 'premium';
+  planName: string;
+  limit: number | null; // null = unlimited
+  used: number;
+  remaining: number | null;
+  canList: boolean;
+  resetsAt: string;
+}
+
 export interface PerformanceReport {
   days: number;
   totals: { views: number; uniqueVisitors: number; contactClicks: number; contactReveals: number };
   daily: { date: string; views: number }[];
   listings: ListingPerformance[];
+  // True on the Free plan: last 7 days and totals only, no per-listing breakdown.
+  limited?: boolean;
 }
 
 // Which step of the search found these results. Anything but "exact" means the
@@ -190,6 +205,7 @@ export const api = {
   dismissApprovalNotice: (id: string) => request<void>(`/listings/${id}/dismiss-approval`, { method: 'POST' }),
 
   getMyListings: () => request<{ listings: Property[] }>('/listings/mine'),
+  getListingQuota: () => request<ListingQuota>('/listings/quota'),
 
   deleteListing: (id: string) => request<void>(`/listings/${id}`, { method: 'DELETE' }),
 
@@ -292,6 +308,7 @@ export const api = {
     request<{
       listingsByStatus: Record<string, number>;
       listingsByMonth: { month: string; count: number }[];
+      limited?: boolean;
     }>('/analytics/mine'),
 
   // Public, fire-and-forget — records a view / "Contact the Agent" click for

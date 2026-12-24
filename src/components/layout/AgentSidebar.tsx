@@ -1,5 +1,6 @@
 'use client';
 
+import { ListPropertyLink } from '@/components/agent/ListPropertyLink';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -130,13 +131,12 @@ export function AgentSidebar() {
         </ul>
 
         <div className="shrink-0 px-4 pt-3">
-          <Link
-            href="/agent/listings/new"
+          <ListPropertyLink
             className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-trust-blue-900 py-3 text-label-md text-white transition-opacity hover:opacity-90"
           >
             <span className="material-symbols-outlined text-[18px]">add</span>
             Add New Listing
-          </Link>
+          </ListPropertyLink>
           <ul>
             <li>
               <button
@@ -159,10 +159,10 @@ export function AgentSidebar() {
           <img src="/brand/logo.png" alt="EstateAI" className="h-6 w-auto sm:h-8" />
         </Link>
         <div className="flex items-center gap-3 text-on-surface-variant">
-          <Link href="/agent/listings/new" className="label-md flex items-center rounded-full bg-secondary px-3 py-1 text-white">
+          <ListPropertyLink className="label-md flex items-center rounded-full bg-secondary px-3 py-1 text-white">
             <span className="material-symbols-outlined text-[18px]">add</span>
             Listing
-          </Link>
+          </ListPropertyLink>
           <Link href="/agent/saved-searches" aria-label="Saved searches" className="flex">
             <span className="material-symbols-outlined">bookmark</span>
           </Link>

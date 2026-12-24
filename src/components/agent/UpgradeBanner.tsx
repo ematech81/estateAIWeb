@@ -22,8 +22,8 @@ export function UpgradeBanner() {
       <div className="flex items-center gap-3">
         <span className="material-symbols-outlined shrink-0 text-tertiary-container">workspace_premium</span>
         <p className="label-md text-on-surface">
-          You&apos;re on the Free plan, which lets you list only 2 properties per month. Upgrade to list more and get
-          priority in search results.
+          You&apos;re on the Free plan: 2 listings a month, standard placement and limited statistics. Upgrade to list
+          more, get priority in search results and see full statistics.
         </p>
       </div>
       <Link

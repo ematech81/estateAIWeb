@@ -1,5 +1,6 @@
 'use client';
 
+import { ListPropertyLink } from '@/components/agent/ListPropertyLink';
 import Link from 'next/link';
 import { useState } from 'react';
 import { AppBanner } from '@/components/layout/AppBanner';
@@ -55,9 +56,7 @@ export function Header() {
               >
                 Dashboard
               </Link>
-              <Link href="/agent/listings/new" className="btn-primary">
-                Add a listing
-              </Link>
+              <ListPropertyLink className="btn-primary">Add a listing</ListPropertyLink>
             </>
           ) : (
             <>

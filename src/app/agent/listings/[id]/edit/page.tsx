@@ -10,7 +10,8 @@ import { LoadingButton } from '@/components/ui/LoadingButton';
 import { DetailsForm } from '@/components/listing/DetailsForm';
 import { MediaUploader } from '@/components/listing/MediaUploader';
 import type { Property } from '@/types/property';
-import { REVIEW_NOTICE, formToCreateInput, propertyToForm, validateRequired, type FormState } from '@/lib/listingForm';
+import { REVIEW_NOTICE, formToCreateInput, propertyToForm, validatePhotos, validateRequired, type FormState } from '@/lib/listingForm';
+import { MessageDialog } from '@/components/ui/MessageDialog';
 
 export default function EditListingPage() {
   const params = useParams<{ id: string }>();
@@ -24,6 +25,13 @@ export default function EditListingPage() {
   const [form, setForm] = useState<FormState | null>(null);
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // Problems also open as a pop-up: an inline message can sit out of sight on a long form.
+  const [popup, setPopup] = useState<string | null>(null);
+
+  function showProblem(message: string) {
+    setError(message);
+    setPopup(message);
+  }
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -72,9 +80,9 @@ export default function EditListingPage() {
 
   async function handleSave() {
     if (!form || !listingId) return;
-    const validationError = validateRequired(form);
+    const validationError = validateRequired(form) ?? validatePhotos(mediaUrls.length);
     if (validationError) {
-      setError(validationError);
+      showProblem(validationError);
       return;
     }
 
@@ -86,12 +94,12 @@ export default function EditListingPage() {
       setListing(updated);
       // The API leaves a rejected listing rejected when nothing was changed.
       if (updated.status === 'rejected') {
-        setError('Nothing has changed, so it was not sent. Fix the problem above, then send it again.');
+        showProblem('Nothing has changed, so it was not sent. Fix the problem above, then send it again.');
         return;
       }
       setSaved(true);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Could not save changes');
+      showProblem(err instanceof ApiClientError ? err.message : 'Could not save changes');
     } finally {
       setSubmitting(false);
     }
@@ -156,6 +164,7 @@ export default function EditListingPage() {
           )}
         </div>
       </div>
+      <MessageDialog message={popup} onClose={() => setPopup(null)} />
     </AgentLayout>
   );
 }

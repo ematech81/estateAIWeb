@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { AuthProvider } from '@/context/AuthContext';
+import { ListingGateProvider } from '@/context/ListingGateContext';
 import './globals.css';
 import MetaPixel from '@/components/meta/MetaPixel';
 
@@ -30,7 +31,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       />
      <body className="bg-background font-sans text-on-surface antialiased">
   <MetaPixel />
-  <AuthProvider>{children}</AuthProvider>
+  <AuthProvider>
+    <ListingGateProvider>{children}</ListingGateProvider>
+  </AuthProvider>
 </body>
     </html>
   );
